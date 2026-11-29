@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile Preferences - StreamFlix</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <h1 class="logo">StreamFlix</h1>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="profiles.html">Profiles</a>
+    </nav>
+</header>
+
+<main>
+    <div class="preferences-container">
+        <h2>Profile Preferences</h2>
+
+        <p id="profile-description">Manage your own viewing preferences.</p>
+
+        <form id="preferences-form">
+
+            <!--Genres -->
+            <section class="preference-section">
+                <h3>Favourite Genres</h3>
+                <p>Select your favourite genres</p>
+
+                <div class="preference-options">
+                    <label>
+                        <input type="checkbox" name="genre" value="Action">
+                        Action
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Comedy">
+                        Comedy
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Drama">
+                        Drama
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Horror">
+                        Horror
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Romance">
+                        Romance
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Thriller">
+                        Thriller
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="genre" value="Documentary">
+                        Documentary
+                    </label>
+                </div>
+            </section>
+
+            <!--Content type -->
+            <section class="preference-section">
+                <h3>Content type</h3>
+                <p>What would you like to watch?</p>
+
+                <div class="preference-options">
+                    <label>
+                        <input type="checkbox" name="content-type" value="Movies">
+                        Movies
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="content-type" value="Series">
+                        Series
+                    </label>
+
+                </div>
+            </section>
+
+            <!--Age verification -->
+            <section class="preference-section">
+                <h3>Age Classification</h3>
+                <p>Choose the age classifications you want to see.</p>
+
+                <label for="minimum-age">
+                    Minimum age classification
+                </label>
+
+                <select id="minimum-age" name="minimum-age">
+                </select>
+
+                <label for="maximum-age">
+                    Maximum age classification
+                </label>
+
+                <select id="maximum-age" name="maximum-age">
+                </select>
+
+                <p id="age-information"></p>
+            </section>
+
+            <!--Viewing guide -->
+            <section class="preference-section">
+                <h3>Viewing Guide Filters</h3>
+
+                <p>Select the content indications you would like to exclude.</p>
+
+                <div class="preference-options">
+                    <label>
+                        <input type="checkbox" name="filter" value="Violence">
+                        Violence
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="filter" value="Nudity">
+                        Nudity
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="filter" value="Coarse Language">
+                        Coarse Language
+                    </label>
+                </div>
+            </section>
+
+            <button type="submit" class="authorization-button">
+                Save preferences
+            </button>
+
+            <a href="index.html" class="cancel-link">Cancel</a>
+
+            <p id="save-message"></p>
+        </form>
+    </div>
+</main>
+
+<script src="js/preferences.js"></script>
+
+</body>

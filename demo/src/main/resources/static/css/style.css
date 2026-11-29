@@ -378,3 +378,83 @@ button:hover {
     flex: 1;
     min-width: 100px;
 }
+
+/* Preferences page */
+
+
+/* Profile Preferences */
+
+.preferences-container {
+    width: 90%;
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: #252A59;
+    border-radius: 12px;
+}
+
+.preferences-container h2 {
+    margin-bottom: 10px;
+}
+
+.preference-section {
+    margin-top: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #7886C7;
+}
+
+.preference-section h3 {
+    margin-bottom: 8px;
+}
+
+.preference-section p {
+    margin-bottom: 15px;
+    color: #A9B5DF;
+}
+
+.preference-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.preference-options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.preference-options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    accent-color: #A9B5DF;
+    appearance: auto;
+    opacity: 1;
+    visibility: visible;
+    cursor: pointer;
+}
+
+.preference-section select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 20px;
+    border-radius: 6px;
+    border: none;
+}
+
+.cancel-link {
+    display: block;
+    margin-top: 15px;
+    text-align: center;
+    color: #A9B5DF;
+}
+
+#save-message {
+    margin-top: 15px;
+    color: #A9B5DF;
+    text-align: center;
+}

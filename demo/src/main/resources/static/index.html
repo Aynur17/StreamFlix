@@ -30,6 +30,10 @@
     <!-- message after login -->
     <h2 id="welcome-message"></h2>
 
+    <a href="preferences.html" id="preferences-link" hidden>
+        Manage Profile Preferences
+    </a>
+
     <div class="hero">
         <div class="hero-content">
             <p class="subtitle">Welcome to StreamFlix!</p>
@@ -88,8 +92,13 @@
 
     const welcomeMessage = document.getElementById("welcome-message");
 
+    const preferencesLink = document.getElementById("preferences-link");
+
     if (selectedProfile) {
         welcomeMessage.textContent = "You are currently watching as " + selectedProfile.name;
+
+        preferencesLink.hidden = false;
+
     } else {
         welcomeMessage.textContent = "Welcome to StreamFlix!";
     }
