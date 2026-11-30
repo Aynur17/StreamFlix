@@ -1,5 +1,6 @@
 package com.example.demo.exception;
 
+import com.example.demo.controller.CatalogueController;
 import com.example.demo.controller.ProfileController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -9,11 +10,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Turns exceptions from the profile endpoints into consistent RFC 9457 error responses.
- * Scoped to ProfileController for now; once the team adds a global handler,
+ * Turns exceptions from Member 4's endpoints into consistent RFC 9457 error responses.
+ * Scoped to these controllers for now; once the team adds a global handler,
  * these methods can move there and this class can be deleted.
  */
-@RestControllerAdvice(assignableTypes = ProfileController.class)
+@RestControllerAdvice(assignableTypes = {ProfileController.class, CatalogueController.class})
 public class ProfileExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
