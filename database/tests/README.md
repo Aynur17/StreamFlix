@@ -79,7 +79,12 @@ The following conventions are used when creating database tests:
 | `SER` | Series |
 | `SEA` | Seasons |
 | `EPI` | Episodes |
+| `VG` | Viewing Guidelines |
 | `GEN` | Genres |
+| `PQ` | Playback Qualities |
+| `TVG` | Title Viewing Guidelines |
+| `TG` | Title Genres |
+| `TPQ` | Title Playback Qualities |
 | `SUB` | Subscriptions |
 
 Prefixes will be expanded as additional database components are implemented.
@@ -359,6 +364,176 @@ All test data was removed using transaction rollback.
 
 ---
 
+### Viewing Guidelines table
+
+**Test file:** `schema/viewing_guidelines_test.sql`
+
+The Viewing Guidelines table stores content descriptors that can be associated with titles. Guideline names are required, must not contain leading or trailing whitespace, and are unique regardless of capitalization. The description is optional.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| VG-01 | Valid guideline creation | Guideline created successfully | PASS |
+| VG-02 | Automatic guideline ID generation | Guideline ID generated automatically | PASS |
+| VG-03 | NULL description | Guideline without description accepted | PASS |
+| VG-04 | Duplicate guideline name | Duplicate name rejected | PASS |
+| VG-05 | Case-insensitive duplicate guideline name | Name differing only by capitalization rejected | PASS |
+| VG-06 | Leading whitespace in guideline name | Name with leading whitespace rejected | PASS |
+| VG-07 | Trailing whitespace in guideline name | Name with trailing whitespace rejected | PASS |
+| VG-08 | NULL guideline name | NULL guideline name rejected | PASS |
+| VG-09 | Guideline name exceeding maximum length | Name longer than 100 characters rejected | PASS |
+
+**Result:** 9/9 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Genres table
+
+**Test file:** `schema/genres_test.sql`
+
+The Genres table stores the genres that can be assigned to content titles. Genre names are required, must not contain leading or trailing whitespace, and are unique regardless of capitalization.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| GEN-01 | Valid genre creation | Genre created successfully | PASS |
+| GEN-02 | Automatic genre ID generation | Genre ID generated automatically | PASS |
+| GEN-03 | Duplicate genre name | Duplicate name rejected | PASS |
+| GEN-04 | Case-insensitive duplicate genre name | Name differing only by capitalization rejected | PASS |
+| GEN-05 | Leading whitespace in genre name | Name with leading whitespace rejected | PASS |
+| GEN-06 | Trailing whitespace in genre name | Name with trailing whitespace rejected | PASS |
+| GEN-07 | NULL genre name | NULL genre name rejected | PASS |
+| GEN-08 | Genre name exceeding maximum length | Name longer than 100 characters rejected | PASS |
+| GEN-09 | Valid multiword genre name | Multiword genre name accepted | PASS |
+
+**Result:** 9/9 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Playback Qualities table
+
+**Test file:** `schema/playback_qualities_test.sql`
+
+The Playback Qualities table stores the playback quality options supported by StreamFlix. Quality names are restricted to `SD`, `HD`, and `UHD`, and each quality name must be unique.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| PQ-01 | Standard Definition quality | `SD` accepted | PASS |
+| PQ-02 | High Definition quality | `HD` accepted | PASS |
+| PQ-03 | Ultra High Definition quality | `UHD` accepted | PASS |
+| PQ-04 | Automatic quality ID generation | Quality ID generated automatically | PASS |
+| PQ-05 | Duplicate quality name | Duplicate quality rejected | PASS |
+| PQ-06 | Unsupported quality name | Unsupported value rejected | PASS |
+| PQ-07 | NULL quality name | NULL quality name rejected | PASS |
+| PQ-08 | Quality name exceeding maximum length | Name longer than 10 characters rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Title Viewing Guidelines table
+
+**Test file:** `schema/title_viewing_guidelines_test.sql`
+
+The Title Viewing Guidelines table connects titles with viewing guidelines. This junction table supports a many-to-many relationship: a title can have multiple guidelines, and the same guideline can be assigned to multiple titles.
+
+The composite primary key on `(title_id, guideline_id)` prevents the same guideline from being assigned to the same title more than once. Both columns are required foreign keys.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| TVG-01 | Valid title-guideline association | Association inserted successfully | PASS |
+| TVG-02 | Multiple guidelines for one title | Multiple associations accepted | PASS |
+| TVG-03 | Same guideline assigned to different titles | Associations accepted | PASS |
+| TVG-04 | Duplicate title-guideline association | Duplicate association rejected | PASS |
+| TVG-05 | Nonexistent title ID | Invalid title reference rejected | PASS |
+| TVG-06 | Nonexistent guideline ID | Invalid guideline reference rejected | PASS |
+| TVG-07 | NULL title ID | NULL title ID rejected | PASS |
+| TVG-08 | NULL guideline ID | NULL guideline ID rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Title Genres table
+
+**Test file:** `schema/title_genres_test.sql`
+
+The Title Genres table connects titles with genres. This junction table supports a many-to-many relationship: a title can have multiple genres, and the same genre can be assigned to multiple titles.
+
+The composite primary key on `(title_id, genre_id)` prevents duplicate associations. Both columns are required foreign keys.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| TG-01 | Valid title-genre association | Association inserted successfully | PASS |
+| TG-02 | Multiple genres for one title | Multiple associations accepted | PASS |
+| TG-03 | Same genre assigned to different titles | Associations accepted | PASS |
+| TG-04 | Duplicate title-genre association | Duplicate association rejected | PASS |
+| TG-05 | Nonexistent title ID | Invalid title reference rejected | PASS |
+| TG-06 | Nonexistent genre ID | Invalid genre reference rejected | PASS |
+| TG-07 | NULL title ID | NULL title ID rejected | PASS |
+| TG-08 | NULL genre ID | NULL genre ID rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Title Playback Qualities table
+
+**Test file:** `schema/title_playback_qualities_test.sql`
+
+The Title Playback Qualities table connects titles with supported playback qualities. This junction table supports a many-to-many relationship: a title can support multiple playback qualities, and the same playback quality can be available for multiple titles.
+
+The composite primary key on `(title_id, quality_id)` prevents duplicate associations. Both columns are required foreign keys.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| TPQ-01 | Valid title-playback quality association | Association inserted successfully | PASS |
+| TPQ-02 | Multiple playback qualities for one title | Multiple associations accepted | PASS |
+| TPQ-03 | Same playback quality assigned to different titles | Associations accepted | PASS |
+| TPQ-04 | Duplicate title-playback quality association | Duplicate association rejected | PASS |
+| TPQ-05 | Nonexistent title ID | Invalid title reference rejected | PASS |
+| TPQ-06 | Nonexistent quality ID | Invalid quality reference rejected | PASS |
+| TPQ-07 | NULL title ID | NULL title ID rejected | PASS |
+| TPQ-08 | NULL quality ID | NULL quality ID rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -373,9 +548,15 @@ The following tables have been tested so far:
 | Series | 4 | 4 | 0 |
 | Seasons | 9 | 9 | 0 |
 | Episodes | 12 | 12 | 0 |
-| **Total** | **70** | **70** | **0** |
+| Viewing Guidelines | 9 | 9 | 0 |
+| Genres | 9 | 9 | 0 |
+| Playback Qualities | 8 | 8 | 0 |
+| Title Viewing Guidelines | 8 | 8 | 0 |
+| Title Genres | 8 | 8 | 0 |
+| Title Playback Qualities | 8 | 8 | 0 |
+| **Total** | **120** | **120** | **0** |
 
-**Overall result: 70/70 tests passed.**
+**Overall result: 120/120 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
