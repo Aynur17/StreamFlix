@@ -97,6 +97,8 @@ The following conventions are used when creating database tests:
 | `PP` | Profile Preferences |
 | `PGEN` | Profile Genres |
 | `PVG` | Profile Viewing Guidelines |
+| `VH` | Viewing Histories |
+| `WL` | Watchlists |
 | `SUB` | Subscriptions |
 
 Prefixes will be expanded as additional database components are implemented.
@@ -637,6 +639,74 @@ All test data was removed using transaction rollback.
 
 ---
 
+### Viewing Histories table
+
+**Test file:** `schema/viewing_histories_test.sql`
+
+The Viewing Histories table records the content watched by a profile, including the associated title, optional episode, viewing start time, duration watched, completion status, and playback position. It also records whether playback automatically continued.
+
+The `episode_id` column is optional because a viewing record may refer to a film without a specific episode. The current foreign keys verify that the referenced title and episode exist, but do not verify that the episode belongs to the series identified by `title_id`. This cross-table consistency rule remains a separate design consideration.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| VH-01 | Valid viewing history record | Record inserted successfully | PASS |
+| VH-02 | Automatic viewing ID generation | Viewing ID generated automatically | PASS |
+| VH-03 | Default values | Default timestamp, playback position, completion status, and auto-continue setting applied | PASS |
+| VH-04 | NULL episode ID | NULL episode ID accepted | PASS |
+| VH-05 | Valid episode reference | Existing episode reference accepted | PASS |
+| VH-06 | Invalid profile ID | Invalid profile reference rejected | PASS |
+| VH-07 | Invalid title ID | Invalid title reference rejected | PASS |
+| VH-08 | Invalid episode ID | Invalid episode reference rejected | PASS |
+| VH-09 | NULL profile ID | NULL profile ID rejected | PASS |
+| VH-10 | NULL title ID | NULL title ID rejected | PASS |
+| VH-11 | NULL start timestamp | NULL `started_at` rejected | PASS |
+| VH-12 | NULL watched duration | NULL `duration_watched` rejected | PASS |
+| VH-13 | Negative watched duration | Negative `duration_watched` rejected | PASS |
+| VH-14 | NULL playback position | NULL `last_position` rejected | PASS |
+| VH-15 | Negative playback position | Negative `last_position` rejected | PASS |
+| VH-16 | NULL completion status | NULL `is_completed` rejected | PASS |
+| VH-17 | NULL auto-continue setting | NULL `auto_continued` rejected | PASS |
+
+**Result:** 17/17 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Watchlists table
+
+**Test file:** `schema/watchlists_test.sql`
+
+The Watchlists table connects profiles with titles they want to save for later. Each entry records the profile, the selected title, and the date and time the title was added.
+
+The composite unique constraint on `(profile_id, title_id)` prevents the same title from being added more than once to the same profile's watchlist. The same title can still appear in the watchlists of different profiles.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| WL-01 | Valid watchlist entry | Entry inserted successfully | PASS |
+| WL-02 | Automatic watchlist ID generation | Watchlist ID generated automatically | PASS |
+| WL-03 | Default added timestamp | `added_at` timestamp applied automatically | PASS |
+| WL-04 | Duplicate title in the same profile's watchlist | Duplicate entry rejected | PASS |
+| WL-05 | Same title in a different profile's watchlist | Entry accepted | PASS |
+| WL-06 | Invalid profile ID | Invalid profile reference rejected | PASS |
+| WL-07 | Invalid title ID | Invalid title reference rejected | PASS |
+| WL-08 | NULL profile ID | NULL profile ID rejected | PASS |
+| WL-09 | NULL title ID | NULL title ID rejected | PASS |
+
+**Result:** 9/9 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -660,9 +730,11 @@ The following tables have been tested so far:
 | Profile Preferences | 12 | 12 | 0 |
 | Profile Genres | 8 | 8 | 0 |
 | Profile Viewing Guidelines | 10 | 10 | 0 |
-| **Total** | **150** | **150** | **0** |
+| Viewing Histories | 17 | 17 | 0 |
+| Watchlists | 9 | 9 | 0 |
+| **Total** | **176** | **176** | **0** |
 
-**Overall result: 150/150 tests passed.**
+**Overall result: 176/176 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
@@ -689,8 +761,6 @@ Planned coverage includes:
 - Table and relationship integrity
 - Profile age restrictions and preferences
 - Content and genre relationships
-- Viewing history and playback progress
-- Watchlist behaviour
 - Subscription and payment relationships
 - Referral discount logic
 - Trigger behaviour
