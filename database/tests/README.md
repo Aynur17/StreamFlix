@@ -36,7 +36,16 @@ tests/
 │   ├── films_test.sql
 │   ├── series_test.sql
 │   ├── seasons_test.sql
-│   └── episodes_test.sql
+│   ├── episodes_test.sql
+│   ├── viewing_guidelines_test.sql
+│   ├── genres_test.sql
+│   ├── playback_qualities_test.sql
+│   ├── title_viewing_guidelines_test.sql
+│   ├── title_genres_test.sql
+│   ├── title_playback_qualities_test.sql
+│   ├── profile_preferences_test.sql
+│   ├── profile_genres_test.sql
+│   └── profile_viewing_guidelines_test.sql
 ```
 
 ### Directory responsibilities
@@ -85,6 +94,9 @@ The following conventions are used when creating database tests:
 | `TVG` | Title Viewing Guidelines |
 | `TG` | Title Genres |
 | `TPQ` | Title Playback Qualities |
+| `PP` | Profile Preferences |
+| `PGEN` | Profile Genres |
+| `PVG` | Profile Viewing Guidelines |
 | `SUB` | Subscriptions |
 
 Prefixes will be expanded as additional database components are implemented.
@@ -534,6 +546,97 @@ All test data was removed using transaction rollback.
 
 ---
 
+### Profile Preferences table
+
+**Test file:** `schema/profile_preferences_test.sql`
+
+The Profile Preferences table stores content preferences associated with an individual profile. Each profile can have one preference record. The preferred content type defaults to `BOTH` and is restricted to `FILM`, `SERIES`, or `BOTH`. The minimum age category is optional and references the Age Categories table.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| PP-01 | Valid preference creation | Preference created successfully | PASS |
+| PP-02 | Automatic preference ID generation | Preference ID generated automatically | PASS |
+| PP-03 | Default content type and optional minimum age | `BOTH` default applied and minimum age left NULL | PASS |
+| PP-04 | SERIES content type | `SERIES` accepted | PASS |
+| PP-05 | Explicit BOTH content type | `BOTH` accepted | PASS |
+| PP-06 | Duplicate profile preference | Duplicate preference rejected | PASS |
+| PP-07 | Invalid preferred content type | Unsupported content type rejected | PASS |
+| PP-08 | NULL preferred content type | NULL content type rejected | PASS |
+| PP-09 | Nonexistent profile ID | Invalid profile reference rejected | PASS |
+| PP-10 | Nonexistent minimum age category ID | Invalid age category reference rejected | PASS |
+| PP-11 | NULL profile ID | NULL profile ID rejected | PASS |
+| PP-12 | Explicit NULL minimum age category | NULL minimum age category accepted | PASS |
+
+**Result:** 12/12 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Profile Genres table
+
+**Test file:** `schema/profile_genres_test.sql`
+
+The Profile Genres table connects profiles with their preferred genres. This junction table supports a many-to-many relationship: a profile can have multiple preferred genres, and the same genre can be preferred by multiple profiles.
+
+The composite primary key on `(profile_id, genre_id)` prevents duplicate genre preferences for the same profile. Both columns are required foreign keys.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| PGEN-01 | Valid profile-genre association | Association inserted successfully | PASS |
+| PGEN-02 | Multiple genres for one profile | Multiple associations accepted | PASS |
+| PGEN-03 | Same genre assigned to different profiles | Associations accepted | PASS |
+| PGEN-04 | Duplicate profile-genre association | Duplicate association rejected | PASS |
+| PGEN-05 | Nonexistent profile ID | Invalid profile reference rejected | PASS |
+| PGEN-06 | Nonexistent genre ID | Invalid genre reference rejected | PASS |
+| PGEN-07 | NULL profile ID | NULL profile ID rejected | PASS |
+| PGEN-08 | NULL genre ID | NULL genre ID rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Profile Viewing Guidelines table
+
+**Test file:** `schema/profile_viewing_guidelines_test.sql`
+
+The Profile Viewing Guidelines table connects profiles with viewing guidelines they want to exclude or allow in their catalogue results. The `is_excluded` column defaults to `TRUE`, meaning a guideline is excluded unless the profile explicitly sets it to `FALSE`.
+
+The composite primary key on `(profile_id, guideline_id)` prevents duplicate configuration of the same guideline for a profile. Both columns are required foreign keys.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| PVG-01 | Valid profile-guideline association | Association inserted successfully | PASS |
+| PVG-02 | Default exclusion setting | `is_excluded` defaults to TRUE | PASS |
+| PVG-03 | Explicitly include a viewing guideline | FALSE exclusion setting accepted | PASS |
+| PVG-04 | Same guideline assigned to different profiles | Associations accepted | PASS |
+| PVG-05 | Duplicate profile-guideline association | Duplicate association rejected | PASS |
+| PVG-06 | Nonexistent profile ID | Invalid profile reference rejected | PASS |
+| PVG-07 | Nonexistent guideline ID | Invalid guideline reference rejected | PASS |
+| PVG-08 | NULL profile ID | NULL profile ID rejected | PASS |
+| PVG-09 | NULL guideline ID | NULL guideline ID rejected | PASS |
+| PVG-10 | NULL exclusion setting | NULL `is_excluded` rejected | PASS |
+
+**Result:** 10/10 tests passed, 0 failures.
+
+Date executed: 2 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -554,9 +657,12 @@ The following tables have been tested so far:
 | Title Viewing Guidelines | 8 | 8 | 0 |
 | Title Genres | 8 | 8 | 0 |
 | Title Playback Qualities | 8 | 8 | 0 |
-| **Total** | **120** | **120** | **0** |
+| Profile Preferences | 12 | 12 | 0 |
+| Profile Genres | 8 | 8 | 0 |
+| Profile Viewing Guidelines | 10 | 10 | 0 |
+| **Total** | **150** | **150** | **0** |
 
-**Overall result: 120/120 tests passed.**
+**Overall result: 150/150 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
