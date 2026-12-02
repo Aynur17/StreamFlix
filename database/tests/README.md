@@ -99,7 +99,9 @@ The following conventions are used when creating database tests:
 | `PVG` | Profile Viewing Guidelines |
 | `VH` | Viewing Histories |
 | `WL` | Watchlists |
-| `SUB` | Subscriptions |
+| `SPL` | Subscription Plans |
+| `ASUB` | Account Subscriptions |
+| `PAY` | Payments |
 
 Prefixes will be expanded as additional database components are implemented.
 
@@ -707,6 +709,105 @@ All test data was removed using transaction rollback.
 
 ---
 
+### Subscription Plans table
+
+**Test file:** `schema/subscription_plans_test.sql`
+
+The Subscription Plans table stores the available StreamFlix subscription tiers: `SD`, `HD`, and `UHD`. Each plan has a fixed monthly price and references an existing playback quality through `plan_name`. This foreign key ensures that a plan can only use a quality already defined in the Playback Qualities table.
+
+The plan-to-playback-quality relationship does not, by itself, enforce the quality hierarchy (for example, that an HD subscription can use both SD and HD). That rule remains application or database business logic.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| SPL-01 | Valid SD plan and automatic ID generation | SD plan inserted and plan ID generated | PASS |
+| SPL-02 | Valid HD plan | HD plan inserted successfully | PASS |
+| SPL-03 | Valid UHD plan | UHD plan inserted successfully | PASS |
+| SPL-04 | Duplicate plan name | Duplicate plan name rejected | PASS |
+| SPL-05 | Plan name without matching playback quality | Invalid playback quality reference rejected | PASS |
+| SPL-06 | Negative monthly price | Negative price rejected | PASS |
+| SPL-07 | NULL plan name | NULL plan name rejected | PASS |
+| SPL-08 | NULL monthly price | NULL monthly price rejected | PASS |
+
+**Result:** 8/8 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback. The SD, HD, and UHD reference records in Playback Qualities are retained.
+
+---
+
+### Account Subscriptions table
+
+**Test file:** `schema/account_subscriptions_test.sql`
+
+The Account Subscriptions table records the subscription history of each account. Each record references one account and one subscription plan, and stores its start date, optional end date, and status.
+
+The permitted statuses are `TRIAL`, `ACTIVE`, and `CANCELLED`. An end date may remain NULL while a subscription is ongoing, but when supplied it cannot be earlier than the start date. The seven-day trial duration, subscription lifecycle transitions, monthly billing schedule, and cancellation timing are business rules that are not enforced by these table constraints.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| ASUB-01 | Valid TRIAL subscription and automatic ID generation | Trial inserted and subscription ID generated | PASS |
+| ASUB-02 | Valid ACTIVE subscription | Active subscription inserted successfully | PASS |
+| ASUB-03 | Valid CANCELLED subscription | Cancelled subscription inserted successfully | PASS |
+| ASUB-04 | Automatic primary-key generation | Subscription ID generated automatically | PASS |
+| ASUB-05 | Nonexistent account ID | Invalid account reference rejected | PASS |
+| ASUB-06 | Nonexistent subscription plan ID | Invalid plan reference rejected | PASS |
+| ASUB-07 | Invalid subscription status | Unsupported status rejected | PASS |
+| ASUB-08 | End date earlier than start date | Invalid date range rejected | PASS |
+| ASUB-09 | NULL end date | Ongoing subscription accepted | PASS |
+| ASUB-10 | NULL account ID | NULL account ID rejected | PASS |
+| ASUB-11 | NULL plan ID | NULL plan ID rejected | PASS |
+| ASUB-12 | NULL start date | NULL start date rejected | PASS |
+| ASUB-13 | NULL subscription status | NULL status rejected | PASS |
+
+**Result:** 13/13 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Payments table
+
+**Test file:** `schema/payments_test.sql`
+
+The Payments table stores payment records associated with account subscriptions. Each payment references an existing account subscription and records the payment date, amount, applied discount, and payment status.
+
+The permitted payment statuses are `PAID`, `OPEN`, and `FAILED`. Payment amounts and applied discounts cannot be negative. The applied discount defaults to zero when no discount is supplied.
+
+The current table constraints do not enforce the calculation between the subscription price, discount, and final amount charged. Payment retries, the grace period after a failed payment, and account suspension are also handled by business logic rather than these table constraints.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| PAY-01 | Valid PAID payment and automatic ID generation | Payment inserted and payment ID generated | PASS |
+| PAY-02 | Valid OPEN payment | OPEN payment inserted successfully | PASS |
+| PAY-03 | Valid FAILED payment | FAILED payment inserted successfully | PASS |
+| PAY-04 | Automatic primary-key generation | Payment ID generated automatically | PASS |
+| PAY-05 | Nonexistent subscription ID | Invalid subscription reference rejected | PASS |
+| PAY-06 | Negative payment amount | Negative amount rejected | PASS |
+| PAY-07 | Negative applied discount | Negative discount rejected | PASS |
+| PAY-08 | Default applied discount | Applied discount defaults to zero | PASS |
+| PAY-09 | NULL subscription ID | NULL subscription ID rejected | PASS |
+| PAY-10 | NULL payment date | NULL payment date rejected | PASS |
+| PAY-11 | NULL payment amount | NULL amount rejected | PASS |
+| PAY-12 | NULL applied discount | NULL discount rejected | PASS |
+| PAY-13 | NULL payment status | NULL status rejected | PASS |
+
+**Result:** 13/13 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -732,9 +833,12 @@ The following tables have been tested so far:
 | Profile Viewing Guidelines | 10 | 10 | 0 |
 | Viewing Histories | 17 | 17 | 0 |
 | Watchlists | 9 | 9 | 0 |
-| **Total** | **176** | **176** | **0** |
+| Subscription Plans | 8 | 8 | 0 |
+| Account Subscriptions | 13 | 13 | 0 |
+| Payments | 13 | 13 | 0 |
+| **Total** | **210** | **210** | **0** |
 
-**Overall result: 176/176 tests passed.**
+**Overall result: 210/210 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
