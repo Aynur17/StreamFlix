@@ -45,7 +45,15 @@ tests/
 │   ├── title_playback_qualities_test.sql
 │   ├── profile_preferences_test.sql
 │   ├── profile_genres_test.sql
-│   └── profile_viewing_guidelines_test.sql
+│   ├── profile_viewing_guidelines_test.sql
+│   ├── viewing_histories_test.sql
+│   ├── watchlists_test.sql
+│   ├── subscription_plans_test.sql
+│   ├── account_subscriptions_test.sql
+│   ├── payments_test.sql
+│   ├── invitations_test.sql
+│   ├── account_discounts_test.sql
+│   └── verification_tokens_test.sql
 ```
 
 ### Directory responsibilities
@@ -99,6 +107,7 @@ The following conventions are used when creating database tests:
 | `PVG` | Profile Viewing Guidelines |
 | `INV` | Invitations |
 | `ADIS` | Account Discounts |
+| `VT` | Verification Tokens |
 | `VH` | Viewing Histories |
 | `WL` | Watchlists |
 | `SPL` | Subscription Plans |
@@ -887,6 +896,42 @@ All test data was removed using transaction rollback.
 
 ---
 
+### Verification Tokens table
+
+**Test file:** `schema/verification_tokens_test.sql`
+
+The Verification Tokens table stores account activation and password recovery tokens. Each token is associated with an existing account and has a unique token hash. The permitted token types are `ACTIVATION` and `RECOVERY`. The `created_at` timestamp defaults to the current timestamp, while `used_at` is nullable to represent tokens that have not yet been consumed.
+
+The expiration timestamp must be later than the creation timestamp. If `used_at` is populated, it must be equal to or later than `created_at`. The database constraints validate these timestamp relationships; application logic must additionally check that a token is unexpired and has not already been used before accepting it.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| VT-01 | Valid ACTIVATION token, generated ID, default created_at and NULL used_at | Token inserted and defaults/nullable field behave correctly | PASS |
+| VT-02 | Valid RECOVERY token | RECOVERY token inserted successfully | PASS |
+| VT-03 | Used token with valid used_at timestamp | Used token accepted | PASS |
+| VT-04 | Invalid token type | Unsupported token type rejected | PASS |
+| VT-05 | Expiration equal to creation timestamp | Equal timestamps rejected | PASS |
+| VT-06 | Expiration earlier than creation timestamp | Earlier expiration rejected | PASS |
+| VT-07 | used_at earlier than created_at | Invalid used_at rejected | PASS |
+| VT-08 | Duplicate token hash | Duplicate hash rejected | PASS |
+| VT-09 | Nonexistent account ID | Invalid account foreign key rejected | PASS |
+| VT-10 | NULL account_id | NULL account rejected | PASS |
+| VT-11 | NULL token_hash | NULL token hash rejected | PASS |
+| VT-12 | NULL token_type | NULL token type rejected | PASS |
+| VT-13 | NULL created_at | NULL creation timestamp rejected | PASS |
+| VT-14 | NULL expires_at | NULL expiration timestamp rejected | PASS |
+| VT-15 | NULL used_at for an unused token | NULL used_at accepted | PASS |
+
+**Result:** 15/15 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -917,9 +962,9 @@ The following tables have been tested so far:
 | Payments | 13 | 13 | 0 |
 | Invitations | 15 | 15 | 0 |
 | Account Discounts | 19 | 19 | 0 |
-| **Total** | **244** | **244** | **0** |
+| **Total** | **259** | **259** | **0** |
 
-**Overall result: 244/244 tests passed.**
+**Overall result: 259/259 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
