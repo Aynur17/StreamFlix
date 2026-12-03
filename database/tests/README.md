@@ -97,6 +97,8 @@ The following conventions are used when creating database tests:
 | `PP` | Profile Preferences |
 | `PGEN` | Profile Genres |
 | `PVG` | Profile Viewing Guidelines |
+| `INV` | Invitations |
+| `ADIS` | Account Discounts |
 | `VH` | Viewing Histories |
 | `WL` | Watchlists |
 | `SPL` | Subscription Plans |
@@ -806,6 +808,83 @@ Date executed: 3 December 2026
 
 All test data was removed using transaction rollback.
 
+
+---
+
+### Invitations table
+
+**Test file:** `schema/invitations_test.sql`
+
+The Invitations table stores referral invitations, including the inviter, optional invitee, token hash, invitation status, creation and expiry timestamps, and acceptance timestamp. Invitation token hashes must be unique. The inviter and invitee must be different accounts when an invitee is present.
+
+The permitted statuses are `PENDING`, `ACCEPTED`, and `EXPIRED`. An accepted invitation requires an invitee and an `accepted_at` timestamp, while pending and expired invitations must not have an acceptance timestamp. The expiry timestamp must be later than the creation timestamp.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| INV-01 | Valid PENDING invitation, generated ID and default status | Invitation inserted and default status applied | PASS |
+| INV-02 | Valid ACCEPTED invitation | Accepted invitation inserted successfully | PASS |
+| INV-03 | Valid EXPIRED invitation | Expired invitation inserted successfully | PASS |
+| INV-04 | Invalid invitation status | Unsupported status rejected | PASS |
+| INV-05 | Self-invitation | Inviter and invitee being the same account rejected | PASS |
+| INV-06 | Expiry equal to creation timestamp | Invalid expiry rejected | PASS |
+| INV-07 | ACCEPTED status without invitee | Missing invitee rejected | PASS |
+| INV-08 | ACCEPTED status without accepted_at | Missing acceptance timestamp rejected | PASS |
+| INV-09 | PENDING status with accepted_at | Invalid acceptance timestamp rejected | PASS |
+| INV-10 | EXPIRED status with accepted_at | Invalid acceptance timestamp rejected | PASS |
+| INV-11 | Duplicate token hash | Duplicate token hash rejected | PASS |
+| INV-12 | Nonexistent inviter account | Invalid inviter foreign key rejected | PASS |
+| INV-13a | NULL inviter account | NULL inviter rejected | PASS |
+| INV-13b | NULL token hash | NULL token hash rejected | PASS |
+| INV-13c | NULL expiry timestamp | NULL expiry rejected | PASS |
+
+**Result:** 15/15 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback.
+
+---
+
+### Account Discounts table
+
+**Test file:** `schema/account_discounts_test.sql`
+
+The Account Discounts table stores referral discounts awarded to accounts. Each discount references an account and an invitation. The `account_id` is unique, so an account can receive only one discount record, while an invitation can be referenced by multiple discount records.
+
+The discount percentage must be greater than zero and cannot exceed 100. The discount end date must be on or after the start date. The permitted statuses are `PENDING`, `ACTIVE`, and `EXPIRED`, with `PENDING` as the default.
+
+#### Test cases
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| ADIS-01 | Valid insert, generated ID and default status | Discount inserted and default status applied | PASS |
+| ADIS-02 | Valid ACTIVE status | ACTIVE discount accepted | PASS |
+| ADIS-03 | Repeated invitation reference | Multiple discount records referencing one invitation accepted | PASS |
+| ADIS-04 | Duplicate account discount | Duplicate account discount rejected | PASS |
+| ADIS-05 | Unsupported discount status | Invalid status rejected | PASS |
+| ADIS-06 | Zero percentage | Zero percentage rejected | PASS |
+| ADIS-07 | Negative percentage | Negative percentage rejected | PASS |
+| ADIS-08 | Percentage above 100 | Percentage above 100 rejected | PASS |
+| ADIS-09 | Percentage of 100 | 100 percent accepted | PASS |
+| ADIS-10 | End date before start date | Reversed date range rejected | PASS |
+| ADIS-11 | Same-day date range | Same-day start and end accepted | PASS |
+| ADIS-12 | Nonexistent account ID | Invalid account foreign key rejected | PASS |
+| ADIS-13 | Nonexistent invitation ID | Invalid invitation foreign key rejected | PASS |
+| ADIS-14 | NULL account ID | NULL account rejected | PASS |
+| ADIS-15 | NULL invitation ID | NULL invitation rejected | PASS |
+| ADIS-16 | NULL start date | NULL start date rejected | PASS |
+| ADIS-16b | NULL end date | NULL end date rejected | PASS |
+| ADIS-16c | NULL percentage | NULL percentage rejected | PASS |
+| ADIS-16d | NULL status | NULL status rejected | PASS |
+
+**Result:** 19/19 tests passed, 0 failures.
+
+Date executed: 3 December 2026
+
+All test data was removed using transaction rollback.
+
 ---
 
 ### Overall test results
@@ -836,9 +915,11 @@ The following tables have been tested so far:
 | Subscription Plans | 8 | 8 | 0 |
 | Account Subscriptions | 13 | 13 | 0 |
 | Payments | 13 | 13 | 0 |
-| **Total** | **210** | **210** | **0** |
+| Invitations | 15 | 15 | 0 |
+| Account Discounts | 19 | 19 | 0 |
+| **Total** | **244** | **244** | **0** |
 
-**Overall result: 210/210 tests passed.**
+**Overall result: 244/244 tests passed.**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
