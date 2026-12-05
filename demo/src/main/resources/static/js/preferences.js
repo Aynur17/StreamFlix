@@ -1,4 +1,3 @@
-
 const selectedProfile = JSON.parse(
     sessionStorage.getItem("selectedProfile")
 );
@@ -28,9 +27,21 @@ else {
     const profileMaxAge = Number(selectedProfile.ageCategory);
 
     // Load previously saved preferences
+    /*const savedPreferences = JSON.parse(
+        localStorage.getItem("preferences_" + selectedProfile.id)
+    );*/
+
     const savedPreferences = JSON.parse(
         localStorage.getItem("preferences_" + selectedProfile.id)
     );
+
+    // find the lowest allowed age category
+    function allowedMinimumAge() {
+        return AGE_CATEGORIES.find(function (age)
+        {
+            return age <= profileMaxAge;
+        });
+    }
 
     function displayAgeCategories() {
 
@@ -98,8 +109,20 @@ else {
         });
 
         // Load age classifications
-        minimumAgeSelect.value = savedPreferences.minimumAge;
-        maximumAgeSelect.value = savedPreferences.maximumAge;
+        /*minimumAgeSelect.value = savedPreferences.minimumAge;
+        maximumAgeSelect.value = savedPreferences.maximumAge;*/
+
+        if (savedPreferences) {
+            minimumAgeSelect.value =
+                savedPreferences.minimumAge <= profileMaxAge
+                    ? savedPreferences.minimumAge
+                    : allowedMinimumAge();
+
+            maximumAgeSelect.value =
+                savedPreferences.maximumAge <= profileMaxAge
+                    ? savedPreferences.maximumAge
+                    : profileMaxAge;
+        }
 
         // Load viewing guide filters
         (savedPreferences.filters || []).forEach(function (filter) {

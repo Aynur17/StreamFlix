@@ -458,3 +458,14 @@ button:hover {
     color: #A9B5DF;
     text-align: center;
 }
+
+
+.profile button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+}

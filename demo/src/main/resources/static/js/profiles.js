@@ -53,6 +53,24 @@ function displayProfiles() {
             window.location.href = "index.html";
         });
 
+        const preferencesButton = document.createElement("button");
+        preferencesButton.textContent = "Manage preferences";
+        preferencesButton.type = "button";
+
+        preferencesButton.addEventListener("click", function (event) {
+            // prevent the profile card click event
+            event.stopPropagation();
+
+            // Save the selected profile
+            sessionStorage.setItem
+            ("selectedProfile",
+                JSON.stringify(profile)
+            );
+
+            window.location.href = "preferences.html";
+        });
+
+        profileElement.appendChild(preferencesButton);
         profilesContainer.appendChild(profileElement);
     });
 
