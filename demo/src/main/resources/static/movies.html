@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movie Catalogue</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <a href="index.html">
+        <h1 class="logo">STREAMFLIX</h1>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="profiles.html">Profiles</a>
+    </nav>
+</header>
+
+<main class="catalogue-container">
+
+    <h2>Explore movies</h2>
+
+    <p id="profile-description"></p>
+
+    <div class="catalogue-controls">
+        <input type="text" id="search-input" placeholder="Search movies">
+
+        <select id="genre-filter">
+            <option value="All">All</option>
+            <option value="Action">Action</option>
+            <option value="Horror">Horror</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Animation">Animation</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Drama">Drama</option>
+            <option value="Science Fiction">Science Fiction</option>
+        </select>
+    </div>
+
+    <section id="movie-container" class="movie-container"></section>
+
+    <p id="no-results" hidden>No movies found.</p>
+
+</main>
+
+    <!-- movie details -->
+    <div id="movie-details" class="movie-details" hidden>
+        <div class="movie-details-content">
+            <button type="button" id="close-details">Close</button>
+
+            <h2 id="detail-title"></h2>
+            <p id="detail-year"></p>
+            <p id="detail-genre"></p>
+            <p id="detail-age"></p>
+            <p id="detail-description"></p>
+
+            <h3>View Guidelines</h3>
+            <p id="detail-guidelines"></p>
+        </div>
+    </div>
+
+<script src="js/movies.js"></script>
+</body>
+</html>
