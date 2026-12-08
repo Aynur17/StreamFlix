@@ -10,8 +10,8 @@ import java.util.Optional;
  * Kept as an interface so the JDBC implementation can later be switched to views and
  * stored procedures (required for the API_user_account) without touching the service.
  */
-public interface ProfileRepository {
-
+public interface ProfileRepository
+{
     List<Profile> findAllByAccountId(long accountId);
 
     Optional<Profile> findByIdAndAccountId(long profileId, long accountId);

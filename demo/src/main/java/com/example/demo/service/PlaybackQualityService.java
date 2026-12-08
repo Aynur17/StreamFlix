@@ -18,37 +18,44 @@ import java.util.Set;
  * The same title on an SD subscription plays in SD only.
  */
 @Service
-public class PlaybackQualityService {
-
+public class PlaybackQualityService
+{
     /**
      * @return the qualities this subscription may play this title in, lowest first (empty if none)
      */
-    public Set<VideoQuality> playableQualities(SubscriptionType subscription, Set<VideoQuality> titleQualities) {
+    public Set<VideoQuality> playableQualities(SubscriptionType subscription, Set<VideoQuality> titleQualities)
+    {
         Objects.requireNonNull(subscription, "subscription is required");
         Objects.requireNonNull(titleQualities, "titleQualities is required");
 
         EnumSet<VideoQuality> playable = EnumSet.noneOf(VideoQuality.class);
-        for (VideoQuality quality : titleQualities) {
-            if (subscription.allows(quality)) {
+        for (VideoQuality quality : titleQualities)
+        {
+            if (subscription.allows(quality))
+            {
                 playable.add(quality);
             }
         }
+
         return Collections.unmodifiableSet(playable);
     }
 
     /**
      * @return the highest quality this subscription may play this title in, or empty if it cannot be played
      */
-    public Optional<VideoQuality> bestPlayableQuality(SubscriptionType subscription, Set<VideoQuality> titleQualities) {
-        return playableQualities(subscription, titleQualities).stream()
+    public Optional<VideoQuality> bestPlayableQuality(SubscriptionType subscription, Set<VideoQuality> titleQualities)
+    {
+        return this.playableQualities(subscription, titleQualities).stream()
                 .max(Enum::compareTo);
     }
 
     /**
      * @return true if the title supports the requested quality and the subscription allows it
      */
-    public boolean canPlay(SubscriptionType subscription, Set<VideoQuality> titleQualities, VideoQuality requested) {
+    public boolean canPlay(SubscriptionType subscription, Set<VideoQuality> titleQualities, VideoQuality requested)
+    {
         Objects.requireNonNull(requested, "requested quality is required");
-        return playableQualities(subscription, titleQualities).contains(requested);
+
+        return this.playableQualities(subscription, titleQualities).contains(requested);
     }
 }

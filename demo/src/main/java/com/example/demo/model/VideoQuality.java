@@ -9,7 +9,8 @@ import java.util.Map;
  * Playback qualities, declared from lowest to highest.
  * The declaration order matters: it is used to compare qualities.
  */
-public enum VideoQuality {
+public enum VideoQuality
+{
     SD,
     HD,
     UHD;
@@ -19,11 +20,15 @@ public enum VideoQuality {
      *
      * @throws InvalidInputException if the value is not SD, HD or UHD
      */
-    public static VideoQuality fromString(String value) {
-        if (value != null) {
+    public static VideoQuality fromString(String value)
+    {
+        if (value != null)
+        {
             String normalised = value.trim().toUpperCase(Locale.ROOT);
-            for (VideoQuality quality : values()) {
-                if (quality.name().equals(normalised)) {
+            for (VideoQuality quality : values())
+            {
+                if (quality.name().equals(normalised))
+                {
                     return quality;
                 }
             }
@@ -31,7 +36,8 @@ public enum VideoQuality {
         throw new InvalidInputException(Map.of("quality", "Quality must be SD, HD or UHD."));
     }
 
-    public boolean isAtMost(VideoQuality other) {
-        return compareTo(other) <= 0;
+    public boolean isAtMost(VideoQuality other)
+    {
+        return this.compareTo(other) <= 0;
     }
 }

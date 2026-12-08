@@ -32,8 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProfileController.class)
-class ProfileControllerTest {
-
+class ProfileControllerTest
+{
     private static final String PROFILES_URL = "/api/v1/accounts/1/profiles";
     private static final Profile KIDS = new Profile(10L, 1L, "Kids", 3L, "9", 9, null);
 
@@ -44,10 +44,11 @@ class ProfileControllerTest {
     private ProfileService profileService;
 
     @Test
-    void getProfiles_returnsList() throws Exception {
-        when(profileService.getProfiles(1L)).thenReturn(List.of(KIDS));
+    void getProfiles_returnsList() throws Exception
+    {
+        when(this.profileService.getProfiles(1L)).thenReturn(List.of(KIDS));
 
-        mockMvc.perform(get(PROFILES_URL))
+        this.mockMvc.perform(get(PROFILES_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(10))
                 .andExpect(jsonPath("$[0].name").value("Kids"))
@@ -55,29 +56,32 @@ class ProfileControllerTest {
     }
 
     @Test
-    void getProfile_unknownProfile_returns404WithProblemDetail() throws Exception {
-        when(profileService.getProfile(1L, 99L))
+    void getProfile_unknownProfile_returns404WithProblemDetail() throws Exception
+    {
+        when(this.profileService.getProfile(1L, 99L))
                 .thenThrow(new ResourceNotFoundException("Profile 99 does not exist in account 1."));
 
-        mockMvc.perform(get(PROFILES_URL + "/99"))
+        this.mockMvc.perform(get(PROFILES_URL + "/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.detail").value("Profile 99 does not exist in account 1."));
     }
 
     @Test
-    void getProfiles_nonNumericAccountId_returns400() throws Exception {
-        mockMvc.perform(get("/api/v1/accounts/abc/profiles"))
+    void getProfiles_nonNumericAccountId_returns400() throws Exception
+    {
+        this.mockMvc.perform(get("/api/v1/accounts/abc/profiles"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Invalid parameter"));
-        verifyNoInteractions(profileService);
+        verifyNoInteractions(this.profileService);
     }
 
     @Test
-    void createProfile_validBody_returns201WithLocation() throws Exception {
-        when(profileService.createProfile(eq(1L), any(ProfileRequest.class))).thenReturn(KIDS);
+    void createProfile_validBody_returns201WithLocation() throws Exception
+    {
+        when(this.profileService.createProfile(eq(1L), any(ProfileRequest.class))).thenReturn(KIDS);
 
-        mockMvc.perform(post(PROFILES_URL)
+        this.mockMvc.perform(post(PROFILES_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"profileName": "Kids", "ageCategoryId": 3}
@@ -88,11 +92,12 @@ class ProfileControllerTest {
     }
 
     @Test
-    void createProfile_invalidBody_returns400WithFieldErrors() throws Exception {
-        when(profileService.createProfile(eq(1L), any(ProfileRequest.class)))
+    void createProfile_invalidBody_returns400WithFieldErrors() throws Exception
+    {
+        when(this.profileService.createProfile(eq(1L), any(ProfileRequest.class)))
                 .thenThrow(new InvalidInputException(Map.of("profileName", "Profile name is required.")));
 
-        mockMvc.perform(post(PROFILES_URL)
+        this.mockMvc.perform(post(PROFILES_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"profileName": "", "ageCategoryId": 3}
@@ -102,21 +107,23 @@ class ProfileControllerTest {
     }
 
     @Test
-    void createProfile_malformedJson_returns400() throws Exception {
-        mockMvc.perform(post(PROFILES_URL)
+    void createProfile_malformedJson_returns400() throws Exception
+    {
+        this.mockMvc.perform(post(PROFILES_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ not json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Malformed request"));
-        verifyNoInteractions(profileService);
+        verifyNoInteractions(this.profileService);
     }
 
     @Test
-    void updateProfile_duplicateName_returns409() throws Exception {
-        when(profileService.updateProfile(eq(1L), eq(10L), any(ProfileRequest.class)))
+    void updateProfile_duplicateName_returns409() throws Exception
+    {
+        when(this.profileService.updateProfile(eq(1L), eq(10L), any(ProfileRequest.class)))
                 .thenThrow(new ConflictException("This account already has a profile named 'Dad'."));
 
-        mockMvc.perform(put(PROFILES_URL + "/10")
+        this.mockMvc.perform(put(PROFILES_URL + "/10")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"profileName": "Dad", "ageCategoryId": 3}
@@ -126,18 +133,20 @@ class ProfileControllerTest {
     }
 
     @Test
-    void deleteProfile_returns204() throws Exception {
-        mockMvc.perform(delete(PROFILES_URL + "/10"))
+    void deleteProfile_returns204() throws Exception
+    {
+        this.mockMvc.perform(delete(PROFILES_URL + "/10"))
                 .andExpect(status().isNoContent());
-        verify(profileService).deleteProfile(1L, 10L);
+        verify(this.profileService).deleteProfile(1L, 10L);
     }
 
     @Test
-    void deleteProfile_unknownProfile_returns404() throws Exception {
+    void deleteProfile_unknownProfile_returns404() throws Exception
+    {
         doThrow(new ResourceNotFoundException("Profile 99 does not exist in account 1."))
-                .when(profileService).deleteProfile(1L, 99L);
+                .when(this.profileService).deleteProfile(1L, 99L);
 
-        mockMvc.perform(delete(PROFILES_URL + "/99"))
+        this.mockMvc.perform(delete(PROFILES_URL + "/99"))
                 .andExpect(status().isNotFound());
     }
 }

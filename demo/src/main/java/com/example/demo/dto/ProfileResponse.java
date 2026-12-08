@@ -13,9 +13,10 @@ public record ProfileResponse(
         String ageCategory,
         int minimumAge,
         String image
-) {
-
-    public static ProfileResponse from(Profile profile) {
+)
+{
+    public static ProfileResponse from(Profile profile)
+    {
         return new ProfileResponse(
                 profile.profileId(),
                 profile.accountId(),

@@ -13,5 +13,6 @@ public record Title(
         String titleType,
         String ageCategoryName,
         int minimumAge
-) {
+)
+{
 }

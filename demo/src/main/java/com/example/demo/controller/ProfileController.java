@@ -25,49 +25,56 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1/accounts/{accountId}/profiles")
-public class ProfileController {
-
+public class ProfileController
+{
     private final ProfileService profileService;
 
-    public ProfileController(ProfileService profileService) {
+    public ProfileController(ProfileService profileService)
+    {
         this.profileService = profileService;
     }
 
     @GetMapping
-    public List<ProfileResponse> getProfiles(@PathVariable("accountId") long accountId) {
-        return profileService.getProfiles(accountId).stream()
+    public List<ProfileResponse> getProfiles(@PathVariable("accountId") long accountId)
+    {
+        return this.profileService.getProfiles(accountId).stream()
                 .map(ProfileResponse::from)
                 .toList();
     }
 
     @GetMapping("/{profileId}")
     public ProfileResponse getProfile(@PathVariable("accountId") long accountId,
-                                      @PathVariable("profileId") long profileId) {
-        return ProfileResponse.from(profileService.getProfile(accountId, profileId));
+                                      @PathVariable("profileId") long profileId)
+    {
+        return ProfileResponse.from(this.profileService.getProfile(accountId, profileId));
     }
 
     @PostMapping
     public ResponseEntity<ProfileResponse> createProfile(@PathVariable("accountId") long accountId,
-                                                         @RequestBody ProfileRequest request) {
-        Profile profile = profileService.createProfile(accountId, request);
+                                                         @RequestBody ProfileRequest request)
+    {
+        Profile profile = this.profileService.createProfile(accountId, request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{profileId}")
                 .buildAndExpand(profile.profileId())
                 .toUri();
+
         return ResponseEntity.created(location).body(ProfileResponse.from(profile));
     }
 
     @PutMapping("/{profileId}")
     public ProfileResponse updateProfile(@PathVariable("accountId") long accountId,
                                          @PathVariable("profileId") long profileId,
-                                         @RequestBody ProfileRequest request) {
-        return ProfileResponse.from(profileService.updateProfile(accountId, profileId, request));
+                                         @RequestBody ProfileRequest request)
+    {
+        return ProfileResponse.from(this.profileService.updateProfile(accountId, profileId, request));
     }
 
     @DeleteMapping("/{profileId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProfile(@PathVariable("accountId") long accountId,
-                              @PathVariable("profileId") long profileId) {
-        profileService.deleteProfile(accountId, profileId);
+                              @PathVariable("profileId") long profileId)
+    {
+        this.profileService.deleteProfile(accountId, profileId);
     }
 }

@@ -14,9 +14,10 @@ public record TitleResponse(
         String type,
         String ageCategory,
         int minimumAge
-) {
-
-    public static TitleResponse from(Title title) {
+)
+{
+    public static TitleResponse from(Title title)
+    {
         return new TitleResponse(
                 title.titleId(),
                 title.name(),

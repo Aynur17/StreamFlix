@@ -8,8 +8,8 @@ import java.util.Optional;
 /**
  * Read access to the catalogue, always limited to titles a given age may see.
  */
-public interface TitleRepository {
-
+public interface TitleRepository
+{
     /**
      * @param maximumAge only titles whose minimum age is at or below this are returned
      * @param titleType  "FILM", "SERIES", or null for both

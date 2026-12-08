@@ -14,11 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/accounts/{accountId}/profiles/{profileId}/titles")
-public class CatalogueController {
-
+public class CatalogueController
+{
     private final CatalogueService catalogueService;
 
-    public CatalogueController(CatalogueService catalogueService) {
+    public CatalogueController(CatalogueService catalogueService)
+    {
         this.catalogueService = catalogueService;
     }
 
@@ -28,15 +29,17 @@ public class CatalogueController {
             @PathVariable("profileId") long profileId,
             @RequestParam(name = "type", required = false) String type,
             @RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "size", defaultValue = "20") int size) {
-        return catalogueService.getTitlesForProfile(accountId, profileId, type, page, size)
+            @RequestParam(name = "size", defaultValue = "20") int size)
+    {
+        return this.catalogueService.getTitlesForProfile(accountId, profileId, type, page, size)
                 .map(TitleResponse::from);
     }
 
     @GetMapping("/{titleId}")
     public TitleResponse getTitle(@PathVariable("accountId") long accountId,
                                   @PathVariable("profileId") long profileId,
-                                  @PathVariable("titleId") long titleId) {
-        return TitleResponse.from(catalogueService.getTitleForProfile(accountId, profileId, titleId));
+                                  @PathVariable("titleId") long titleId)
+    {
+        return TitleResponse.from(this.catalogueService.getTitleForProfile(accountId, profileId, titleId));
     }
 }

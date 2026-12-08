@@ -8,5 +8,6 @@ public record ProfileRequest(
         String profileName,
         Long ageCategoryId,
         String profileImage
-) {
+)
+{
 }

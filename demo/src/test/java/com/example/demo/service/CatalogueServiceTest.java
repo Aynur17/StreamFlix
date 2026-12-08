@@ -23,8 +23,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CatalogueServiceTest {
-
+class CatalogueServiceTest
+{
     private static final long ACCOUNT_ID = 1L;
     private static final long PROFILE_ID = 5L;
     private static final Profile TWELVE_PLUS_PROFILE = new Profile(PROFILE_ID, ACCOUNT_ID, "Kids", 4L, "12", 12, null);
@@ -45,12 +45,13 @@ class CatalogueServiceTest {
     // --- Listing titles ---
 
     @Test
-    void getTitles_usesProfileAgeAsCeiling() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of(FROZEN, INCEPTION));
-        when(titleRepository.countVisible(12, null)).thenReturn(2L);
+    void getTitles_usesProfileAgeAsCeiling()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of(FROZEN, INCEPTION));
+        when(this.titleRepository.countVisible(12, null)).thenReturn(2L);
 
-        PageResponse<Title> result = catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 0, 20);
+        PageResponse<Title> result = this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 0, 20);
 
         assertThat(result.items()).containsExactly(FROZEN, INCEPTION);
         assertThat(result.totalItems()).isEqualTo(2);
@@ -58,12 +59,13 @@ class CatalogueServiceTest {
     }
 
     @Test
-    void getTitles_calculatesOffsetAndTotalPages() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisible(12, null, 10, 20)).thenReturn(List.of(INCEPTION));
-        when(titleRepository.countVisible(12, null)).thenReturn(45L);
+    void getTitles_calculatesOffsetAndTotalPages()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisible(12, null, 10, 20)).thenReturn(List.of(INCEPTION));
+        when(this.titleRepository.countVisible(12, null)).thenReturn(45L);
 
-        PageResponse<Title> result = catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 2, 10);
+        PageResponse<Title> result = this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 2, 10);
 
         assertThat(result.page()).isEqualTo(2);
         assertThat(result.size()).isEqualTo(10);
@@ -71,81 +73,89 @@ class CatalogueServiceTest {
     }
 
     @Test
-    void getTitles_emptyCatalogue_hasZeroPages() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of());
-        when(titleRepository.countVisible(12, null)).thenReturn(0L);
+    void getTitles_emptyCatalogue_hasZeroPages()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of());
+        when(this.titleRepository.countVisible(12, null)).thenReturn(0L);
 
-        PageResponse<Title> result = catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 0, 20);
+        PageResponse<Title> result = this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, null, 0, 20);
 
         assertThat(result.items()).isEmpty();
         assertThat(result.totalPages()).isZero();
     }
 
     @Test
-    void getTitles_typeIsCaseInsensitive() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisible(12, "FILM", 20, 0)).thenReturn(List.of(INCEPTION));
-        when(titleRepository.countVisible(12, "FILM")).thenReturn(1L);
+    void getTitles_typeIsCaseInsensitive()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisible(12, "FILM", 20, 0)).thenReturn(List.of(INCEPTION));
+        when(this.titleRepository.countVisible(12, "FILM")).thenReturn(1L);
 
-        catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, " film ", 0, 20);
+        this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, " film ", 0, 20);
 
-        verify(titleRepository).findVisible(12, "FILM", 20, 0);
+        verify(this.titleRepository).findVisible(12, "FILM", 20, 0);
     }
 
     @Test
-    void getTitles_blankTypeMeansBothTypes() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of());
-        when(titleRepository.countVisible(12, null)).thenReturn(0L);
+    void getTitles_blankTypeMeansBothTypes()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisible(12, null, 20, 0)).thenReturn(List.of());
+        when(this.titleRepository.countVisible(12, null)).thenReturn(0L);
 
-        catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, "   ", 0, 20);
+        this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, "   ", 0, 20);
 
-        verify(titleRepository).findVisible(12, null, 20, 0);
+        verify(this.titleRepository).findVisible(12, null, 20, 0);
     }
 
     @Test
-    void getTitles_invalidParameters_reportsAllErrors() {
-        assertThatThrownBy(() -> catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, "MUSIC", -1, 0))
+    void getTitles_invalidParameters_reportsAllErrors()
+    {
+        assertThatThrownBy(() -> this.catalogueService.getTitlesForProfile(ACCOUNT_ID, PROFILE_ID, "MUSIC", -1, 0))
                 .isInstanceOfSatisfying(InvalidInputException.class, exception ->
                         assertThat(exception.getFieldErrors()).containsOnlyKeys("type", "page", "size"));
-        verifyNoInteractions(profileService, titleRepository);
+        verifyNoInteractions(this.profileService, this.titleRepository);
     }
 
     @Test
-    void getTitles_sizeAboveMaximum_throwsInvalidInput() {
-        assertThatThrownBy(() -> catalogueService.getTitlesForProfile(
+    void getTitles_sizeAboveMaximum_throwsInvalidInput()
+    {
+        assertThatThrownBy(() -> this.catalogueService.getTitlesForProfile(
                 ACCOUNT_ID, PROFILE_ID, null, 0, CatalogueService.MAX_PAGE_SIZE + 1))
                 .isInstanceOfSatisfying(InvalidInputException.class, exception ->
                         assertThat(exception.getFieldErrors()).containsOnlyKeys("size"));
     }
 
     @Test
-    void getTitles_unknownProfile_throwsNotFoundWithoutQueryingTitles() {
-        when(profileService.getProfile(ACCOUNT_ID, 99L))
+    void getTitles_unknownProfile_throwsNotFoundWithoutQueryingTitles()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, 99L))
                 .thenThrow(new ResourceNotFoundException("Profile 99 does not exist in account 1."));
 
-        assertThatThrownBy(() -> catalogueService.getTitlesForProfile(ACCOUNT_ID, 99L, null, 0, 20))
+        assertThatThrownBy(() -> this.catalogueService.getTitlesForProfile(ACCOUNT_ID, 99L, null, 0, 20))
                 .isInstanceOf(ResourceNotFoundException.class);
-        verifyNoInteractions(titleRepository);
+        verifyNoInteractions(this.titleRepository);
     }
 
     // --- Single title ---
 
     @Test
-    void getTitle_allowedForProfile_returnsTitle() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisibleById(1L, 12)).thenReturn(Optional.of(INCEPTION));
+    void getTitle_allowedForProfile_returnsTitle()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisibleById(1L, 12)).thenReturn(Optional.of(INCEPTION));
 
-        assertThat(catalogueService.getTitleForProfile(ACCOUNT_ID, PROFILE_ID, 1L)).isEqualTo(INCEPTION);
+        assertThat(this.catalogueService.getTitleForProfile(ACCOUNT_ID, PROFILE_ID, 1L)).isEqualTo(INCEPTION);
     }
 
     @Test
-    void getTitle_tooOldForProfile_throwsNotFound() {
-        when(profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
-        when(titleRepository.findVisibleById(3L, 12)).thenReturn(Optional.empty());
+    void getTitle_tooOldForProfile_throwsNotFound()
+    {
+        when(this.profileService.getProfile(ACCOUNT_ID, PROFILE_ID)).thenReturn(TWELVE_PLUS_PROFILE);
+        when(this.titleRepository.findVisibleById(3L, 12)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> catalogueService.getTitleForProfile(ACCOUNT_ID, PROFILE_ID, 3L))
+        assertThatThrownBy(() -> this.catalogueService.getTitleForProfile(ACCOUNT_ID, PROFILE_ID, 3L))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Title 3");
     }

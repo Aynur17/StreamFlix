@@ -23,8 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CatalogueController.class)
-class CatalogueControllerTest {
-
+class CatalogueControllerTest
+{
     private static final String TITLES_URL = "/api/v1/accounts/1/profiles/5/titles";
     private static final Title INCEPTION =
             new Title(1L, "Inception", "A thief who steals secrets through dreams.",
@@ -37,11 +37,12 @@ class CatalogueControllerTest {
     private CatalogueService catalogueService;
 
     @Test
-    void getTitles_returnsPageWithItems() throws Exception {
-        when(catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
+    void getTitles_returnsPageWithItems() throws Exception
+    {
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
                 .thenReturn(PageResponse.of(List.of(INCEPTION), 0, 20, 1));
 
-        mockMvc.perform(get(TITLES_URL))
+        this.mockMvc.perform(get(TITLES_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].id").value(1))
                 .andExpect(jsonPath("$.items[0].name").value("Inception"))
@@ -53,59 +54,65 @@ class CatalogueControllerTest {
     }
 
     @Test
-    void getTitles_passesFilterAndPagingParameters() throws Exception {
-        when(catalogueService.getTitlesForProfile(1L, 5L, "film", 1, 5))
+    void getTitles_passesFilterAndPagingParameters() throws Exception
+    {
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, "film", 1, 5))
                 .thenReturn(PageResponse.of(List.of(), 1, 5, 3));
 
-        mockMvc.perform(get(TITLES_URL).param("type", "film").param("page", "1").param("size", "5"))
+        this.mockMvc.perform(get(TITLES_URL).param("type", "film").param("page", "1").param("size", "5"))
                 .andExpect(status().isOk());
-        verify(catalogueService).getTitlesForProfile(1L, 5L, "film", 1, 5);
+        verify(this.catalogueService).getTitlesForProfile(1L, 5L, "film", 1, 5);
     }
 
     @Test
-    void getTitles_nonNumericPage_returns400() throws Exception {
-        mockMvc.perform(get(TITLES_URL).param("page", "abc"))
+    void getTitles_nonNumericPage_returns400() throws Exception
+    {
+        this.mockMvc.perform(get(TITLES_URL).param("page", "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Invalid parameter"));
-        verifyNoInteractions(catalogueService);
+        verifyNoInteractions(this.catalogueService);
     }
 
     @Test
-    void getTitles_invalidType_returns400WithFieldErrors() throws Exception {
-        when(catalogueService.getTitlesForProfile(1L, 5L, "MUSIC", 0, 20))
+    void getTitles_invalidType_returns400WithFieldErrors() throws Exception
+    {
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, "MUSIC", 0, 20))
                 .thenThrow(new InvalidInputException(Map.of("type", "Type must be FILM or SERIES.")));
 
-        mockMvc.perform(get(TITLES_URL).param("type", "MUSIC"))
+        this.mockMvc.perform(get(TITLES_URL).param("type", "MUSIC"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.type").value("Type must be FILM or SERIES."));
     }
 
     @Test
-    void getTitles_unknownProfile_returns404() throws Exception {
-        when(catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
+    void getTitles_unknownProfile_returns404() throws Exception
+    {
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
                 .thenThrow(new ResourceNotFoundException("Profile 5 does not exist in account 1."));
 
-        mockMvc.perform(get(TITLES_URL))
+        this.mockMvc.perform(get(TITLES_URL))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test
-    void getTitle_allowed_returnsTitle() throws Exception {
-        when(catalogueService.getTitleForProfile(1L, 5L, 1L)).thenReturn(INCEPTION);
+    void getTitle_allowed_returnsTitle() throws Exception
+    {
+        when(this.catalogueService.getTitleForProfile(1L, 5L, 1L)).thenReturn(INCEPTION);
 
-        mockMvc.perform(get(TITLES_URL + "/1"))
+        this.mockMvc.perform(get(TITLES_URL + "/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Inception"))
                 .andExpect(jsonPath("$.type").value("FILM"));
     }
 
     @Test
-    void getTitle_notAvailableForProfile_returns404() throws Exception {
-        when(catalogueService.getTitleForProfile(1L, 5L, 3L))
+    void getTitle_notAvailableForProfile_returns404() throws Exception
+    {
+        when(this.catalogueService.getTitleForProfile(1L, 5L, 3L))
                 .thenThrow(new ResourceNotFoundException("Title 3 is not available for profile 5."));
 
-        mockMvc.perform(get(TITLES_URL + "/3"))
+        this.mockMvc.perform(get(TITLES_URL + "/3"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Title 3 is not available for profile 5."));
     }
