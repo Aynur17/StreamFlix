@@ -1,22 +1,62 @@
-const profiles = [
-    {
-        id: 1,
-        name: "Profile 1",
-        ageCategory: "16",
-        avatar: "profile1.png"
-    },
-    {
-        id: 2,
-        name: "Profile 2",
-        ageCategory: "9",
-        avatar: "profile2.png"
-    }
-];
+// FIX: Profiles now come from REST API instead of hardcoded array
+// Requires js/api.js to be loaded first.
+
+let profiles = [];
+
 
 const profilesContainer = document.getElementById("profiles-container");
 const addProfileSection = document.getElementById("add-profile-section");
 const profileForm = document.getElementById("profile-form");
 const cancelButton = document.getElementById("cancel");
+
+// TEMPORARY: the form sends the category name ("AL", "6", ...), but the API wants
+// ageCategoryId. These ids assume the age_categories rows were inserted in this order.
+// Replace with GET /age-categories once Member 2 adds it.
+const AGE_CATEGORY_IDS = {
+    "AL": 1,
+    "6": 2,
+    "9": 3,
+    "12": 4,
+    "14": 5,
+    "16": 6,
+    "18": 7
+};
+
+// Error message shown inside the "add profile" form
+let formError = document.getElementById("profile-form-error");
+
+if (!formError) {
+    formError = document.createElement("p");
+    formError.id = "profile-form-error";
+    formError.hidden = true;
+    profileForm.appendChild(formError);
+}
+
+function showFormError(message) {
+    formError.textContent = message;
+    formError.hidden = false;
+}
+
+function clearFormError() {
+    formError.textContent = "";
+    formError.hidden = true;
+}
+
+// "AL" has no "+", the numbered categories do
+function formatAgeCategory(profile) {
+    return profile.ageCategory === "AL" ? "AL" : profile.ageCategory + "+";
+}
+
+// Load all profiles of the account from the API
+async function loadProfiles() {
+    try {
+        profiles = await apiRequest("/accounts/" + ACCOUNT_ID + "/profiles");
+        displayProfiles();
+    }
+    catch (error) {
+        profilesContainer.textContent = "Could not load profiles. Is the API running?";
+    }
+}
 
 // Display all profiles
 function displayProfiles() {
@@ -29,8 +69,9 @@ function displayProfiles() {
 
         const profileImage = document.createElement("img");
 
-        if (profile.avatar) {
-            profileImage.src = "images/" + profile.avatar;
+        // the API calls the field "image" (it was "avatar" in the mock data)
+        if (profile.image) {
+            profileImage.src = "images/" + profile.image;
         } else {
             profileImage.src = "images/default-avatar.png";
         }
@@ -41,7 +82,7 @@ function displayProfiles() {
         profileName.textContent = profile.name;
 
         const ageCategory = document.createElement("p");
-        ageCategory.textContent = profile.ageCategory + "+";
+        ageCategory.textContent = formatAgeCategory(profile);
 
         profileElement.appendChild(profileImage);
         profileElement.appendChild(profileName);
@@ -62,10 +103,7 @@ function displayProfiles() {
             event.stopPropagation();
 
             // Save the selected profile
-            sessionStorage.setItem
-            ("selectedProfile",
-                JSON.stringify(profile)
-            );
+            sessionStorage.setItem("selectedProfile", JSON.stringify(profile));
 
             window.location.href = "preferences.html";
         });
@@ -88,51 +126,54 @@ function displayProfiles() {
     addProfileCard.appendChild(plusSign);
     addProfileCard.appendChild(addProfileText);
 
-    addProfileCard.addEventListener("click", function (event) {
+    addProfileCard.addEventListener("click", function () {
+        clearFormError();
         addProfileSection.hidden = false;
     });
 
     profilesContainer.appendChild(addProfileCard);
 }
 
-// Create a new profile using the form
-profileForm.addEventListener("submit", function (event) {
+// Create a new profile through the API
+profileForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    clearFormError();
 
     const name = document.getElementById("profile-name").value;
-    const ageCategory = document.getElementById("age-category").value;
+    const ageCategoryName = document.getElementById("age-category").value;
 
     const selectedAvatar = document.querySelector('input[name="avatar"]:checked');
 
-    let avatar = "";
-
-    if (selectedAvatar !== null) {
-        avatar = selectedAvatar.value;
-    }
-
-    // Create a new profile object
-    const newProfile = {
-        id: profiles.length + 1,
-        name: name,
-        ageCategory: ageCategory,
-        avatar: avatar,
+    const requestBody = {
+        profileName: name,
+        ageCategoryId: AGE_CATEGORY_IDS[ageCategoryName],
+        profileImage: selectedAvatar !== null ? selectedAvatar.value : null
     };
 
-    // add profile to the array
-    profiles.push(newProfile);
+    try {
+        await apiRequest("/accounts/" + ACCOUNT_ID + "/profiles", {
+            method: "POST",
+            body: JSON.stringify(requestBody)
+        });
 
-    // update the displayed profiles
-    displayProfiles();
+        // reset the form and close it
+        profileForm.reset();
+        addProfileSection.hidden = true;
 
-    // reset the form and close it
-    profileForm.reset();
-    addProfileSection.hidden = true;
+        // reload from the API so the new profile has its real id
+        loadProfiles();
+    }
+    catch (error) {
+        showFormError(getErrorMessage(error));
+    }
 });
 
 // cancel button
-cancelButton.addEventListener("click", function (event) {
+cancelButton.addEventListener("click", function () {
     profileForm.reset();
+    clearFormError();
     addProfileSection.hidden = true;
 });
 
-displayProfiles(); // to display profiles when page loads
+// Display profiles when page loads.
+loadProfiles();
