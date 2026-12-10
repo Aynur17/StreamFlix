@@ -1,7 +1,5 @@
 package com.example.demo.exception;
 
-import com.example.demo.controller.CatalogueController;
-import com.example.demo.controller.ProfileController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,8 +12,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * Scoped to these controllers for now; once the team adds a global handler,
  * these methods can move there and this class can be deleted.
  */
-@RestControllerAdvice(assignableTypes = {ProfileController.class, CatalogueController.class})
-public class ProfileExceptionHandler
+@RestControllerAdvice
+public class GlobalExceptionHandler
 {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleNotFound(ResourceNotFoundException exception)
@@ -49,7 +47,7 @@ public class ProfileExceptionHandler
     public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException exception)
     {
         return this.problem(HttpStatus.BAD_REQUEST, "Invalid parameter",
-                "'" + exception.getName() + "' must be a whole number.");
+                "'" + exception.getName() + "' has an invalid value.");
     }
 
     private ProblemDetail problem(HttpStatus status, String title, String detail)
