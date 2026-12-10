@@ -32,30 +32,31 @@ public class WatchlistController
                 .map(TitleResponse::from)
                 .toList();
     }
-}
 
-@PostMapping
-@ResponseStatus(HttpStatus.CREATED)
-public void addTitle(
-        @PathVariable("accountId") long accountId,
-        @PathVariable("profileId") long profileId,
-        @RequestBody WatchlistRequest request)
-{
-    if (request.titleId() == null || request.titleId() <= 0)
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addTitle(
+            @PathVariable("accountId") long accountId,
+            @PathVariable("profileId") long profileId,
+            @RequestBody WatchlistRequest request)
     {
-        throw new InvalidInputException(
-                Map.of("titleId", "A valid title ID is required."));
+        if (request.titleId() == null || request.titleId() <= 0)
+        {
+            throw new InvalidInputException(
+                    Map.of("titleId", "A valid title ID is required."));
+        }
+
+        this.watchlistService.addTitle(accountId, profileId, request.titleId());
     }
 
-    this.watchlistService.addTitle(accountId, profileId, request.titleId());
-}
-
-@DeleteMapping("/{titleId}")
-@ResponseStatus(HttpStatus.NO_CONTENT)
-public void removeTitle(
-        @PathVariable("accountId") long accountId,
-        @PathVariable("profileId") long profileId,
-        @PathVariable("titleId") long titleId)
-{
-    this.watchlistService.removeTitle(accountId, profileId, titleId);
+    @DeleteMapping("/{titleId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTitle(
+            @PathVariable("accountId") long accountId,
+            @PathVariable("profileId") long profileId,
+            @PathVariable("titleId") long titleId)
+    {
+        this.watchlistService.removeTitle(accountId, profileId, titleId);
+    }
 }
