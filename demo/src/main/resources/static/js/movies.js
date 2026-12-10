@@ -1,3 +1,8 @@
+// FIX: Movies (catalogue) page: titles now come from the REST API instead of hardcoded array
+// Requires js/api.js to be loaded first!!
+
+const PAGE_SIZE = 12;
+
 const selectedProfile = JSON.parse(
     sessionStorage.getItem("selectedProfile")
 );
@@ -20,134 +25,123 @@ const detailAge= document.getElementById("detail-age");
 const detailDescription = document.getElementById("detail-description");
 const detailGuidelines = document.getElementById("detail-guidelines");
 
-// movie data
-
-const movies = [
-    {
-        id: 1,
-        title: "The Last Mission",
-        year: 2024,
-        genre: "Action",
-        ageClassification: 16,
-        description: "An agent must complete one final mission to save his country.",
-        viewingGuidelines: ["Violence", "Coarse Language"]
-    },
-    {
-        id: 2,
-        title: "Summer Days",
-        year: 2023,
-        genre: "Comedy",
-        ageClassification: 6,
-        description: "Two friends spend their summer discovering new adventures.",
-        viewingGuidelines: []
-    },
-    {
-        id: 3,
-        title: "Beyond the Stars",
-        year: 2025,
-        genre: "Science Fiction",
-        ageClassification: 12,
-        description: "A group of astronauts discovers a mysterious planet.",
-        viewingGuidelines: ["Fear"]
-    },
-    {
-        id: 4,
-        title: "The Haunted House",
-        year: 2022,
-        genre: "Horror",
-        ageClassification: 16,
-        description: "A family discovers that their new home holds a dark secret.",
-        viewingGuidelines: ["Fear", "Violence"]
-    },
-    {
-        id: 5,
-        title: "Little Heroes",
-        year: 2024,
-        genre: "Animation",
-        ageClassification: 6,
-        description: "A group of young animals works together to save their forest.",
-        viewingGuidelines: []
-    },
-    {
-        id: 6,
-        title: "Broken Promises",
-        year: 2021,
-        genre: "Drama",
-        ageClassification: 12,
-        description: "A family tries to rebuild their relationship after a difficult year.",
-        viewingGuidelines: ["Coarse Language"]
-    },
-    {
-        id: 7,
-        title: "Jungle Adventure",
-        year: 2023,
-        genre: "Adventure",
-        ageClassification: 9,
-        description: "Two explorers search for a lost city deep in the jungle.",
-        viewingGuidelines: ["Fear"]
-    },
-    {
-        id: 8,
-        title: "Final Destination",
-        year: 2025,
-        genre: "Action",
-        ageClassification: 18,
-        description: "A detective investigates a dangerous international conspiracy.",
-        viewingGuidelines: ["Violence", "Fear", "Coarse Language"]
-    }
-];
-
-// check if a profile has been selected
+// check if a profile is selected
 if (!selectedProfile) {
-    window.location.href = "profiles.html";
+    window.location.href="/profiles.html";
 }
 else {
-    // display selected profile
-    profileDescription.textContent = "Showing movies for " + selectedProfile.name + " (" + selectedProfile.ageCategory + "+)";
+    let currentPage = 0;
+    let totalPages = 0;
+    let titlesOnPage = []; // =the titles of the page that is currently shown
 
-    const profileMaxAge = Number(selectedProfile.ageCategory);
+    const titlesPath = "/accounts/" + ACCOUNT_ID + "/profiles/" + selectedProfile.id + "/titles";
 
-    // display movies
+    // Pagination controls
 
+    const pagination = document.createElement("div");
+    pagination.id = "pagination";
+
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.textContent = "Previous";
+
+    const pageInfo = document.createElement("span")
+
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.textContent = "Next";
+
+    pagination.appendChild(previousButton);
+    pagination.appendChild(pageInfo);
+    pagination.appendChild(nextButton);
+    movieContainer.insertAdjacentElement("afterend", pagination);
+
+    // GENRE FILTER HIDDEN NOW BECAUSE THE API HAS NO GENRE DATA YET
+    if (genreFilter) {
+        genreFilter.hidden = true;
+    }
+
+    function formatAge(ageCategory) {
+        return ageCategory === "AL" ? "AL" : ageCategory + "+";
+    }
+
+    function getYear(releaseDate) {
+        return releaseDate ? releaseDate.substring(0, 4) : "Unknown";
+    }
+
+    function formatType(type) {
+        return type === "SERIES" ? "Series" : "Film";
+    }
+
+    profileDescription.textContent = "Showing titles for " + selectedProfile.name + "(" + formatAge(selectedProfile.ageCategory) + ")";
+
+    // load one page of titles from the API.
+    // the server already hides titles, see above the profile's age category.
+
+    async function loadTitles(page) {
+        try {
+            const result = await apiRequest(
+                titlesPath + "?page=" + page + "&size=" + PAGE_SIZE
+            );
+
+            currentPage = result.page;
+            totalPages = result.totalPages;
+            titlesOnPage = result.items;
+
+            filterMovies();
+            updatePagination();
+        }
+        catch (error) {
+            console.error("Could not load titles:", error);
+
+            movieContainer.innerHTML = "";
+            noResults.textContent = "Could not load titles. Is the API running?";
+            noResults.hidden = false;
+            pagination.hidden = true;
+        }
+    }
+
+    function updatePagination() {
+        pagination.hidden = totalPages <= 1;
+        pageInfo.textContent = " Page " + (currentPage + 1) + " of " +
+            totalPages + " ";
+        previousButton.disabled = currentPage === 0;
+        nextButton.disabled = currentPage >= totalPages - 1;
+    }
+
+    // display titles
     function displayMovies(movieList) {
         movieContainer.innerHTML = "";
 
-        if (movieList.length === 0) {
-            noResults.hidden = false;
-        }
-        else {
-            noResults.hidden = true;
-        }
+        noResults.hidden =movieList.length > 0;
 
-        movieList.forEach(function(movie)
-        {
+        movieList.forEach(function (movie) {
             const movieCard = document.createElement("div");
             movieCard.classList.add("movie-card");
 
             const movieTitle = document.createElement("h3");
-            movieTitle.textContent = movie.title;
+            movieTitle.textContent = movie.name;
 
             const movieYear = document.createElement("p");
-            movieYear.textContent = movie.year;
+            movieYear.textContent = getYear(movie.releaseDate);
 
-            const movieGenre = document.createElement("p");
-            movieGenre.textContent = movie.genre;
+            const movieType = document.createElement("p");
+            movieType.textContent = formatType(movie.type);
 
             const movieAge = document.createElement("p");
-            movieAge.textContent = movie.ageClassification + "+";
+            movieAge.textContent = formatAge(movie.ageCategory);
 
             const detailsButton = document.createElement("button");
-            detailsButton.textContent = "View details";
+            detailsButton.textContent = "View Details";
             detailsButton.type = "button";
 
-            detailsButton.addEventListener("click", function ()
-            {
-                showMovieDetails(movie);
+            detailsButton.addEventListener("click", function () {
+                showMovieDetails(movie.id);
             });
 
             movieCard.appendChild(movieTitle);
             movieCard.appendChild(movieYear);
-            movieCard.appendChild(movieGenre);
+            movieCard.appendChild(movieType);
             movieCard.appendChild(movieAge);
             movieCard.appendChild(detailsButton);
 
@@ -155,78 +149,55 @@ else {
         });
     }
 
-    // Filter movies according to profile age
-    function getAllowedMovies() {
+    // Search. TEMPORARY: API needs search parameter. ask Member 2 for ?search=
 
-        return movies.filter(function (movie) {
-            return movie.ageClassification <= profileMaxAge;
-        });
-
-    }
-
-
-    // Search and genre filtering
     function filterMovies() {
-
         const searchText = searchInput.value.toLowerCase();
-        const selectedGenre = genreFilter.value;
 
-        let filteredMovies = getAllowedMovies();
-
-        // Filter by movie title
-        filteredMovies = filteredMovies.filter(function (movie) {
-            return movie.title.toLowerCase().includes(searchText);
+        const filteredMovies = titlesOnPage.filter(function (movie) {
+            return movie.name.toLowerCase().includes(searchText);
         });
 
-        // Filter by genre
-        if (selectedGenre !== "All") {
-
-            filteredMovies = filteredMovies.filter(function (movie) {
-                return movie.genre === selectedGenre;
-            });
-
-        }
-
+        noResults.textContent = "No titles found.";
         displayMovies(filteredMovies);
     }
 
+    // Load  the full details of one title from the API
+    async function showMovieDetails(titleId) {
+        try {
+            const movie = await apiRequest(titlesPath + "/" + titleId);
 
-    // Display additional movie information
-    function showMovieDetails(movie) {
+            detailTitle.textContent = movie.name;
+            detailYear.textContent = "Release year: " + getYear(movie.releaseDate);
+            detailGenre.textContent = "Type: " + formatType(movie.type);
+            detailAge.textContent = "Age classification: " + formatAge(movie.ageCategory);
+            detailDescription.textContent = movie.description || "No description available.";
 
-        detailTitle.textContent = movie.title;
-        detailYear.textContent = "Release year: " + movie.year;
-        detailGenre.textContent = "Genre: " + movie.genre;
-        detailAge.textContent =
-            "Age classification: " + movie.ageClassification + "+";
+            // viewing guidelines that are not in the api yet (or i couldn't find it)
+            detailGuidelines.textContent = "";
 
-        detailDescription.textContent = movie.description;
-
-        if (movie.viewingGuidelines.length === 0) {
-            detailGuidelines.textContent = "No viewing guidelines.";
+            movieDetails.hidden = false;
+        } catch (error) {
+        alert("Could not load movie details");
         }
-        else {
-            detailGuidelines.textContent =
-                movie.viewingGuidelines.join(", ");
-        }
-
-        movieDetails.hidden = false;
     }
 
-
-    // Close movie details
+    // close movie details
     closeDetailsButton.addEventListener("click", function () {
         movieDetails.hidden = true;
     });
 
+    previousButton.addEventListener("click", function () {
+        loadTitles(currentPage - 1);
+    });
 
-    // Update movies when the user searches
+    nextButton.addEventListener("click", function () {
+        loadTitles(currentPage + 1);
+    });
+
+    // Filter the current page while typing
     searchInput.addEventListener("input", filterMovies);
 
-    // Update movies when the user selects a genre
-    genreFilter.addEventListener("change", filterMovies);
-
-
-    // Initially display all allowed movies
-    filterMovies();
+    // Initially load the first page
+    loadTitles(0);
 }
