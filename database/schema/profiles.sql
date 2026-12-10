@@ -1,6 +1,7 @@
 CREATE TABLE profiles (
     profile_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    account_id BIGINT NOT NULL REFERENCES accounts(account_id),                      profile_name VARCHAR(100) NOT NULL,
+    account_id BIGINT NOT NULL REFERENCES accounts(account_id),
+    profile_name VARCHAR(100) NOT NULL,
     age_category_id BIGINT NOT NULL REFERENCES age_categories(age_category_id),
     profile_image TEXT
 );
