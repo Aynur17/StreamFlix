@@ -54,6 +54,11 @@ tests/
 │   ├── invitations_test.sql
 │   ├── account_discounts_test.sql
 │   └── verification_tokens_test.sql
+├── procedures/
+│   └── activate_invitation_discounts_test.sql
+├── triggers/
+│   ├── remove_completed_titles_from_watchlist_test.sql
+│   └── validate_viewing_history_episode_test.sql
 ├── test_junior_employee_account_view.sql
 ├── test_mid_level_employee_account_view.sql
 ├── test_mid_level_employee_profile_preferences_view.sql
@@ -69,7 +74,8 @@ tests/
 | Directory | Purpose |
 |---|---|
 | `schema/` | Tests related to table structures, data types, defaults, constraints, and data integrity. |
-| `functions/` | Tests for database functions and stored procedures. |
+| `functions/` | Tests for database functions. |
+| `procedures/` | Tests for stored procedures and their business logic. |
 | `triggers/` | Tests for automated database behaviour triggered by data changes. |
 | `views/` | Tests for database views and the information they expose. |
 | `security/` | Tests for roles, privileges, and access restrictions. |
@@ -124,6 +130,9 @@ The following conventions are used when creating database tests:
 | `JEV` | Junior Employee Views |
 | `MEV` | Mid-level Employee Views |
 | `SEV` | Senior Employee Views |
+| `TRG-WL` | Watchlist Completion Trigger |
+| `VH-INT` | Viewing History Episode-Series Integrity Trigger |
+| `PROC-ADIS` | Activate Invitation Discounts Procedure |
 
 Prefixes will be expanded as additional database components are implemented.
 
@@ -1112,6 +1121,81 @@ These tests validate view outputs and data consistency. They do not independentl
 
 ---
 
+### Trigger tests
+
+#### Remove Completed Titles from Watchlist
+
+The trigger `trg_remove_completed_title_from_watchlist` is attached to the `viewing_histories` table and executes after INSERT or UPDATE operations. Its function, `remove_completed_title_from_watchlist()`, automatically removes a film from a profile's watchlist when its viewing history is completed. For series, the watchlist entry is removed only after every episode belonging to the series has a completed viewing-history record for that profile.
+
+The trigger registration was verified through `information_schema.triggers`. Both event types were confirmed:
+
+| Trigger event | Table | Timing | Result |
+|---|---|---|---|
+| INSERT | `viewing_histories` | AFTER | PASS |
+| UPDATE | `viewing_histories` | AFTER | PASS |
+
+The behavioral test script is:
+
+`triggers/remove_completed_titles_from_watchlist_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| TRG-WL-01 | Viewing history for a film is incomplete | Film remains on the watchlist | PASS |
+| TRG-WL-02 | Film viewing history is updated to completed | Film is removed from the watchlist | PASS |
+| TRG-WL-03 | Completed film viewing history is inserted | Film is removed from the watchlist | PASS |
+| TRG-WL-04 | Only one episode of a series is completed | Series remains on the watchlist | PASS |
+| TRG-WL-05 | All episodes of a series are completed | Series is removed from the watchlist | PASS |
+| **Total** | **5 tests** | | **5 PASS, 0 FAIL** |
+
+The test script runs inside a transaction and ends with `ROLLBACK`, ensuring the temporary test records do not persist.
+
+**Result: 5/5 trigger tests passed.**
+
+---
+
+#### Validate Viewing History Episode-Series Integrity
+
+The trigger `trg_validate_viewing_history_episode` is attached to `viewing_histories` and executes before INSERT or UPDATE operations. Its function, `validate_viewing_history_episode()`, checks that an episode referenced by a viewing-history record belongs to the series identified by that record's `title_id`. A NULL `episode_id` is accepted, supporting film viewing-history records.
+
+**Test file:** `triggers/validate_viewing_history_episode_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| VH-INT-01 | Episode belongs to the correct series | Record accepted | PASS |
+| VH-INT-02 | Film record has NULL episode ID | Record accepted | PASS |
+| VH-INT-03 | Insert references episode from another series | Insert rejected | PASS |
+| VH-INT-04 | Update references episode from another series | Update rejected | PASS |
+| **Total** | **4 tests** | | **4 PASS, 0 FAIL** |
+
+Tests run in a transaction and end with `ROLLBACK`.
+
+**Result: 4/4 trigger tests passed.**
+
+---
+
+### Stored procedure tests
+
+#### Activate Invitation Discounts
+
+The procedure `activate_invitation_discounts(p_invitation_id BIGINT)` activates the pending discount records associated with an accepted invitation for both the inviter and invitee. It checks that the invitation is accepted, that both required discount records exist, and that both discounts are pending before activating them atomically.
+
+**Test file:** `procedures/activate_invitation_discounts_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| PROC-ADIS-01 | Both eligible discounts are pending | Both discounts activated | PASS |
+| PROC-ADIS-02 | Invitation ID does not exist | Request rejected | PASS |
+| PROC-ADIS-03 | Invitation is not accepted | Request rejected | PASS |
+| PROC-ADIS-04 | Required discount record is missing | Request rejected without activation | PASS |
+| PROC-ADIS-05 | One discount is not pending | Request rejected without partial activation | PASS |
+| **Total** | **5 tests** | | **5 PASS, 0 FAIL** |
+
+Tests run in a transaction and end with `ROLLBACK`.
+
+**Result: 5/5 stored procedure tests passed.**
+
+---
+
 ### Overall test results
 
 The following tables have been tested so far:
@@ -1144,9 +1228,12 @@ The following tables have been tested so far:
 | Account Discounts | 19 | 19 | 0 |
 | **Schema tests subtotal** | **259** | **259** | **0** |
 | Employee Views | 40 | 40 | 0 |
-| **Total** | **299** | **299** | **0** |
+| Watchlist Completion Trigger | 5 | 5 | 0 |
+| Viewing History Episode-Series Integrity Trigger | 4 | 4 | 0 |
+| Invitation Discounts Stored Procedure | 5 | 5 | 0 |
+| **Total** | **313** | **313** | **0** |
 
-**Overall result: 299/299 tests passed (259 schema tests + 40 employee-view tests).**
+**Overall result: 313/313 tests passed (259 schema tests + 40 employee-view tests + 9 trigger tests + 5 stored procedure tests).**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
@@ -1174,9 +1261,9 @@ Planned coverage includes:
 - Profile age restrictions and preferences
 - Content and genre relationships
 - Subscription and payment relationships
-- Referral discount logic
-- Trigger behaviour
-- Stored procedures and functions
+- Referral discount logic (the invitation discount activation procedure has initial coverage)
+- Trigger behaviour (watchlist completion and episode-series consistency triggers have initial coverage)
+- Additional stored procedures and functions
 - Employee access and API database permissions
 - Additional view correctness and access-restriction testing (the current employee views have passed their initial validation suite)
 
