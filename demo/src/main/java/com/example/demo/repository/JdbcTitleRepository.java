@@ -29,7 +29,8 @@ public class JdbcTitleRepository implements TitleRepository
             JOIN age_categories ac ON ac.age_category_id = t.age_category_id
             """;
 
-    private static final RowMapper<Title> TITLE_ROW_MAPPER = (resultSet, rowNumber) ->
+    // Package-private so JdbcWatchlistRepository can map titles the same way.
+    static final RowMapper<Title> TITLE_ROW_MAPPER = (resultSet, rowNumber) ->
     {
         Date releaseDate = resultSet.getDate("release_date");
 

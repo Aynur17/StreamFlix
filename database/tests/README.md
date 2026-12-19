@@ -54,6 +54,19 @@ tests/
 │   ├── invitations_test.sql
 │   ├── account_discounts_test.sql
 │   └── verification_tokens_test.sql
+├── procedures/
+│   └── activate_invitation_discounts_test.sql
+├── triggers/
+│   ├── remove_completed_titles_from_watchlist_test.sql
+│   └── validate_viewing_history_episode_test.sql
+├── test_junior_employee_account_view.sql
+├── test_mid_level_employee_account_view.sql
+├── test_mid_level_employee_profile_preferences_view.sql
+├── test_mid_level_employee_profile_genres_view.sql
+├── test_mid_level_employee_profile_viewing_guidelines_view.sql
+├── test_senior_employee_subscription_view.sql
+├── test_senior_employee_payment_view.sql
+└── test_senior_employee_viewing_history_view.sql
 ```
 
 ### Directory responsibilities
@@ -61,7 +74,8 @@ tests/
 | Directory | Purpose |
 |---|---|
 | `schema/` | Tests related to table structures, data types, defaults, constraints, and data integrity. |
-| `functions/` | Tests for database functions and stored procedures. |
+| `functions/` | Tests for database functions. |
+| `procedures/` | Tests for stored procedures and their business logic. |
 | `triggers/` | Tests for automated database behaviour triggered by data changes. |
 | `views/` | Tests for database views and the information they expose. |
 | `security/` | Tests for roles, privileges, and access restrictions. |
@@ -113,6 +127,12 @@ The following conventions are used when creating database tests:
 | `SPL` | Subscription Plans |
 | `ASUB` | Account Subscriptions |
 | `PAY` | Payments |
+| `JEV` | Junior Employee Views |
+| `MEV` | Mid-level Employee Views |
+| `SEV` | Senior Employee Views |
+| `TRG-WL` | Watchlist Completion Trigger |
+| `VH-INT` | Viewing History Episode-Series Integrity Trigger |
+| `PROC-ADIS` | Activate Invitation Discounts Procedure |
 
 Prefixes will be expanded as additional database components are implemented.
 
@@ -930,6 +950,250 @@ Date executed: 3 December 2026
 
 All test data was removed using transaction rollback.
 
+
+---
+
+### Employee database views
+
+**Purpose:** The employee views provide role-appropriate access to account, profile, subscription, payment, and viewing-history information. Each view was validated using five checks:
+
+1. **View existence:** Confirm that the view exists.
+2. **Expected columns and order:** Confirm the exact column list and order.
+3. **Sensitive-data exclusion:** Confirm sensitive account fields (for example, `password_hash`, `failed_login_attempts`, and `blocked_until`) are not exposed.
+4. **Source-data consistency:** Compare the view and source-table query in both directions using `EXCEPT`.
+5. **Record completeness:** Confirm every applicable source record is represented.
+
+Each test script uses conditional checks, reports successful checks using `RAISE NOTICE`, raises an exception when an expectation fails, and concludes with `ROLLBACK` to avoid retaining test data.
+
+#### Junior Employee Account View
+
+**View:** `junior_employee_account_view`  
+**Test file:** `test_junior_employee_account_view.sql`
+
+Provides basic account information and general profile details for Junior Employees.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| JEV-01 | View existence | View exists | PASS |
+| JEV-02 | Expected columns and order | Exact expected column list exposed | PASS |
+| JEV-03 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| JEV-04 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| JEV-05 | Record completeness | All applicable source records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Mid-level Employee Account View
+
+**View:** `mid_level_employee_account_view`  
+**Test file:** `test_mid_level_employee_account_view.sql`
+
+Provides basic account and general profile details without financial information.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| MEV-01 | View existence | View exists | PASS |
+| MEV-02 | Expected columns and order | Exact expected column list exposed | PASS |
+| MEV-03 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| MEV-04 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| MEV-05 | Record completeness | All applicable source records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Mid-level Employee Profile Preferences View
+
+**View:** `mid_level_employee_profile_preferences_view`  
+**Test file:** `test_mid_level_employee_profile_preferences_view.sql`
+
+Exposes profile preference settings, including preferred content type and minimum age category.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| MEV-06 | View existence | View exists | PASS |
+| MEV-07 | Expected columns and order | Exact expected column list exposed | PASS |
+| MEV-08 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| MEV-09 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| MEV-10 | Record completeness | All applicable preference records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Mid-level Employee Profile Genres View
+
+**View:** `mid_level_employee_profile_genres_view`  
+**Test file:** `test_mid_level_employee_profile_genres_view.sql`
+
+Exposes genre preferences associated with profiles.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| MEV-11 | View existence | View exists | PASS |
+| MEV-12 | Expected columns and order | Exact expected column list exposed | PASS |
+| MEV-13 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| MEV-14 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| MEV-15 | Record completeness | All applicable profile-genre records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Mid-level Employee Profile Viewing Guidelines View
+
+**View:** `mid_level_employee_profile_viewing_guidelines_view`  
+**Test file:** `test_mid_level_employee_profile_viewing_guidelines_view.sql`
+
+Exposes viewing-guideline settings configured for profiles, including whether each guideline is excluded.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| MEV-16 | View existence | View exists | PASS |
+| MEV-17 | Expected columns and order | Exact expected column list exposed | PASS |
+| MEV-18 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| MEV-19 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| MEV-20 | Record completeness | All applicable profile-guideline records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Senior Employee Subscription View
+
+**View:** `senior_employee_subscription_view`  
+**Test file:** `test_senior_employee_subscription_view.sql`
+
+Exposes account and subscription details, including plan, price, dates, and status.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| SEV-01 | View existence | View exists | PASS |
+| SEV-02 | Expected columns and order | Exact expected column list exposed | PASS |
+| SEV-03 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| SEV-04 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| SEV-05 | Record completeness | All applicable subscription records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Senior Employee Payment View
+
+**View:** `senior_employee_payment_view`  
+**Test file:** `test_senior_employee_payment_view.sql`
+
+Exposes payment date, amount, applied discount, and payment status for the Senior Employee role.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| SEV-06 | View existence | View exists | PASS |
+| SEV-07 | Expected columns and order | Exact expected column list exposed | PASS |
+| SEV-08 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| SEV-09 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| SEV-10 | Record completeness | All applicable payment records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Senior Employee Viewing History View
+
+**View:** `senior_employee_viewing_history_view`  
+**Test file:** `test_senior_employee_viewing_history_view.sql`
+
+Exposes account and profile information linked to extensive viewing-history details, including title, optional episode, viewing start time, duration watched, completion status, playback position, and auto-continue setting. The episode join is optional because films do not require an episode record.
+
+| Test ID | Description | Expected result | Status |
+|---|---|---|---|
+| SEV-11 | View existence | View exists | PASS |
+| SEV-12 | Expected columns and order | Exact expected column list exposed | PASS |
+| SEV-13 | Sensitive account fields | Sensitive fields not exposed | PASS |
+| SEV-14 | Source-data consistency | View rows match source query bidirectionally | PASS |
+| SEV-15 | Record completeness | All applicable viewing-history records represented | PASS |
+
+**Result:** 5/5 tests passed, 0 failures.
+
+#### Employee views overall results
+
+| View | Tests performed | Passed | Failed |
+|---|---:|---:|---:|
+| Junior Employee Account View | 5 | 5 | 0 |
+| Mid-level Employee Account View | 5 | 5 | 0 |
+| Mid-level Employee Profile Preferences View | 5 | 5 | 0 |
+| Mid-level Employee Profile Genres View | 5 | 5 | 0 |
+| Mid-level Employee Profile Viewing Guidelines View | 5 | 5 | 0 |
+| Senior Employee Subscription View | 5 | 5 | 0 |
+| Senior Employee Payment View | 5 | 5 | 0 |
+| Senior Employee Viewing History View | 5 | 5 | 0 |
+| **Total** | **40** | **40** | **0** |
+
+**Overall result: 40/40 employee-view tests passed.**
+
+These tests validate view outputs and data consistency. They do not independently prove database-role privileges; permissions and access restrictions require separate security tests.
+
+---
+
+### Trigger tests
+
+#### Remove Completed Titles from Watchlist
+
+The trigger `trg_remove_completed_title_from_watchlist` is attached to the `viewing_histories` table and executes after INSERT or UPDATE operations. Its function, `remove_completed_title_from_watchlist()`, automatically removes a film from a profile's watchlist when its viewing history is completed. For series, the watchlist entry is removed only after every episode belonging to the series has a completed viewing-history record for that profile.
+
+The trigger registration was verified through `information_schema.triggers`. Both event types were confirmed:
+
+| Trigger event | Table | Timing | Result |
+|---|---|---|---|
+| INSERT | `viewing_histories` | AFTER | PASS |
+| UPDATE | `viewing_histories` | AFTER | PASS |
+
+The behavioral test script is:
+
+`triggers/remove_completed_titles_from_watchlist_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| TRG-WL-01 | Viewing history for a film is incomplete | Film remains on the watchlist | PASS |
+| TRG-WL-02 | Film viewing history is updated to completed | Film is removed from the watchlist | PASS |
+| TRG-WL-03 | Completed film viewing history is inserted | Film is removed from the watchlist | PASS |
+| TRG-WL-04 | Only one episode of a series is completed | Series remains on the watchlist | PASS |
+| TRG-WL-05 | All episodes of a series are completed | Series is removed from the watchlist | PASS |
+| **Total** | **5 tests** | | **5 PASS, 0 FAIL** |
+
+The test script runs inside a transaction and ends with `ROLLBACK`, ensuring the temporary test records do not persist.
+
+**Result: 5/5 trigger tests passed.**
+
+---
+
+#### Validate Viewing History Episode-Series Integrity
+
+The trigger `trg_validate_viewing_history_episode` is attached to `viewing_histories` and executes before INSERT or UPDATE operations. Its function, `validate_viewing_history_episode()`, checks that an episode referenced by a viewing-history record belongs to the series identified by that record's `title_id`. A NULL `episode_id` is accepted, supporting film viewing-history records.
+
+**Test file:** `triggers/validate_viewing_history_episode_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| VH-INT-01 | Episode belongs to the correct series | Record accepted | PASS |
+| VH-INT-02 | Film record has NULL episode ID | Record accepted | PASS |
+| VH-INT-03 | Insert references episode from another series | Insert rejected | PASS |
+| VH-INT-04 | Update references episode from another series | Update rejected | PASS |
+| **Total** | **4 tests** | | **4 PASS, 0 FAIL** |
+
+Tests run in a transaction and end with `ROLLBACK`.
+
+**Result: 4/4 trigger tests passed.**
+
+---
+
+### Stored procedure tests
+
+#### Activate Invitation Discounts
+
+The procedure `activate_invitation_discounts(p_invitation_id BIGINT)` activates the pending discount records associated with an accepted invitation for both the inviter and invitee. It checks that the invitation is accepted, that both required discount records exist, and that both discounts are pending before activating them atomically.
+
+**Test file:** `procedures/activate_invitation_discounts_test.sql`
+
+| Test ID | Scenario | Expected behaviour | Result |
+|---|---|---|---|
+| PROC-ADIS-01 | Both eligible discounts are pending | Both discounts activated | PASS |
+| PROC-ADIS-02 | Invitation ID does not exist | Request rejected | PASS |
+| PROC-ADIS-03 | Invitation is not accepted | Request rejected | PASS |
+| PROC-ADIS-04 | Required discount record is missing | Request rejected without activation | PASS |
+| PROC-ADIS-05 | One discount is not pending | Request rejected without partial activation | PASS |
+| **Total** | **5 tests** | | **5 PASS, 0 FAIL** |
+
+Tests run in a transaction and end with `ROLLBACK`.
+
+**Result: 5/5 stored procedure tests passed.**
+
 ---
 
 ### Overall test results
@@ -962,9 +1226,14 @@ The following tables have been tested so far:
 | Payments | 13 | 13 | 0 |
 | Invitations | 15 | 15 | 0 |
 | Account Discounts | 19 | 19 | 0 |
-| **Total** | **259** | **259** | **0** |
+| **Schema tests subtotal** | **259** | **259** | **0** |
+| Employee Views | 40 | 40 | 0 |
+| Watchlist Completion Trigger | 5 | 5 | 0 |
+| Viewing History Episode-Series Integrity Trigger | 4 | 4 | 0 |
+| Invitation Discounts Stored Procedure | 5 | 5 | 0 |
+| **Total** | **313** | **313** | **0** |
 
-**Overall result: 259/259 tests passed.**
+**Overall result: 313/313 tests passed (259 schema tests + 40 employee-view tests + 9 trigger tests + 5 stored procedure tests).**
 
 All currently completed schema tests have passed. Testing will continue as additional database components are implemented.
 
@@ -992,10 +1261,10 @@ Planned coverage includes:
 - Profile age restrictions and preferences
 - Content and genre relationships
 - Subscription and payment relationships
-- Referral discount logic
-- Trigger behaviour
-- Stored procedures and functions
+- Referral discount logic (the invitation discount activation procedure has initial coverage)
+- Trigger behaviour (watchlist completion and episode-series consistency triggers have initial coverage)
+- Additional stored procedures and functions
 - Employee access and API database permissions
-- View correctness and access restrictions
+- Additional view correctness and access-restriction testing (the current employee views have passed their initial validation suite)
 
 The testing documentation will be updated as new database components are implemented and verified.
