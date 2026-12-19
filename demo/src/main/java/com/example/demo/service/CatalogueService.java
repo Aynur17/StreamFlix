@@ -35,13 +35,15 @@ public class CatalogueService
         this.titleRepository = titleRepository;
     }
 
-    public PageResponse<Title> getTitlesForProfile(long accountId, long profileId, String type, int page, int size)
+    public PageResponse<Title> getTitlesForProfile(long accountId, long profileId, String type, String search, int page, int size)
     {
         String titleType = this.validateListRequest(type, page, size);
         int maximumAge = this.profileService.getProfile(accountId, profileId).minimumAge();
 
-        List<Title> titles = this.titleRepository.findVisible(maximumAge, titleType, size, page * size);
-        long total = this.titleRepository.countVisible(maximumAge, titleType);
+        List<Title> titles = this.titleRepository.findVisible(
+                maximumAge, titleType, search, size, page * size);
+
+        long total = this.titleRepository.countVisible(maximumAge, titleType, search);
 
         return PageResponse.of(titles, page, size, total);
     }

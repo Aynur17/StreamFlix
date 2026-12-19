@@ -13,10 +13,17 @@ public interface TitleRepository
     /**
      * @param maximumAge only titles whose minimum age is at or below this are returned
      * @param titleType  "FILM", "SERIES", or null for both
+     * @param search     text to search for in the title name, or null for no search
      */
-    List<Title> findVisible(int maximumAge, String titleType, int limit, int offset);
+    List<Title> findVisible(
+            int maximumAge,
+            String titleType,
+            String search,
+            int limit,
+            int offset
+    );
 
-    long countVisible(int maximumAge, String titleType);
+    long countVisible(int maximumAge, String titleType, String search);
 
     /**
      * @return the title, or empty if it does not exist or the age is not allowed to see it

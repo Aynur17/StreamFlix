@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CatalogueControllerTest
 {
     private static final String TITLES_URL = "/api/v1/accounts/1/profiles/5/titles";
+
     private static final Title INCEPTION =
             new Title(1L, "Inception", "A thief who steals secrets through dreams.",
                     LocalDate.of(2010, 7, 16), "FILM", "12", 12);
@@ -39,7 +40,7 @@ class CatalogueControllerTest
     @Test
     void getTitles_returnsPageWithItems() throws Exception
     {
-        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, null, 0, 20))
                 .thenReturn(PageResponse.of(List.of(INCEPTION), 0, 20, 1));
 
         this.mockMvc.perform(get(TITLES_URL))
@@ -56,12 +57,29 @@ class CatalogueControllerTest
     @Test
     void getTitles_passesFilterAndPagingParameters() throws Exception
     {
-        when(this.catalogueService.getTitlesForProfile(1L, 5L, "film", 1, 5))
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, "film", null, 1, 5))
                 .thenReturn(PageResponse.of(List.of(), 1, 5, 3));
 
-        this.mockMvc.perform(get(TITLES_URL).param("type", "film").param("page", "1").param("size", "5"))
+        this.mockMvc.perform(get(TITLES_URL)
+                        .param("type", "film")
+                        .param("page", "1")
+                        .param("size", "5"))
                 .andExpect(status().isOk());
-        verify(this.catalogueService).getTitlesForProfile(1L, 5L, "film", 1, 5);
+
+        verify(this.catalogueService).getTitlesForProfile(1L, 5L, "film", null, 1, 5);
+    }
+
+    @Test
+    void getTitles_passesSearchParameter() throws Exception
+    {
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, "avatar", 0, 20))
+                .thenReturn(PageResponse.of(List.of(), 0, 20, 0));
+
+        this.mockMvc.perform(get(TITLES_URL)
+                        .param("search", "avatar"))
+                .andExpect(status().isOk());
+
+        verify(this.catalogueService).getTitlesForProfile(1L, 5L, null, "avatar", 0, 20);
     }
 
     @Test
@@ -70,13 +88,14 @@ class CatalogueControllerTest
         this.mockMvc.perform(get(TITLES_URL).param("page", "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Invalid parameter"));
+
         verifyNoInteractions(this.catalogueService);
     }
 
     @Test
     void getTitles_invalidType_returns400WithFieldErrors() throws Exception
     {
-        when(this.catalogueService.getTitlesForProfile(1L, 5L, "MUSIC", 0, 20))
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, "MUSIC", null, 0, 20))
                 .thenThrow(new InvalidInputException(Map.of("type", "Type must be FILM or SERIES.")));
 
         this.mockMvc.perform(get(TITLES_URL).param("type", "MUSIC"))
@@ -87,7 +106,7 @@ class CatalogueControllerTest
     @Test
     void getTitles_unknownProfile_returns404() throws Exception
     {
-        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, 0, 20))
+        when(this.catalogueService.getTitlesForProfile(1L, 5L, null, null, 0, 20))
                 .thenThrow(new ResourceNotFoundException("Profile 5 does not exist in account 1."));
 
         this.mockMvc.perform(get(TITLES_URL))

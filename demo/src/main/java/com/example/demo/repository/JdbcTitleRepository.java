@@ -53,11 +53,19 @@ public class JdbcTitleRepository implements TitleRepository
     }
 
     @Override
-    public List<Title> findVisible(int maximumAge, String titleType, int limit, int offset)
+    public List<Title> findVisible(
+            int maximumAge,
+            String titleType,
+            String search,
+            int limit,
+            int offset)
     {
         List<Object> arguments = new ArrayList<>();
-        String sql = SELECT_TITLE + this.visibleWhereClause(maximumAge, titleType, arguments)
+
+        String sql = SELECT_TITLE
+                + this.visibleWhereClause(maximumAge, titleType, search, arguments)
                 + " ORDER BY t.name, t.title_id LIMIT ? OFFSET ?";
+
         arguments.add(limit);
         arguments.add(offset);
 
@@ -65,10 +73,13 @@ public class JdbcTitleRepository implements TitleRepository
     }
 
     @Override
-    public long countVisible(int maximumAge, String titleType)
+    public long countVisible(int maximumAge, String titleType, String search)
     {
         List<Object> arguments = new ArrayList<>();
-        String sql = COUNT_TITLES + this.visibleWhereClause(maximumAge, titleType, arguments);
+
+        String sql = COUNT_TITLES
+                + this.visibleWhereClause(maximumAge, titleType, search, arguments);
+
         Long count = this.jdbcTemplate.queryForObject(sql, Long.class, arguments.toArray());
 
         return count == null ? 0 : count;
@@ -86,16 +97,27 @@ public class JdbcTitleRepository implements TitleRepository
     }
 
     /**
-     * Builds the shared WHERE clause so the list and the count always use the same filter.
+     * Builds the shared WHERE clause so the list and the count always use the same filters.
      */
-    private String visibleWhereClause(int maximumAge, String titleType, List<Object> arguments)
+    private String visibleWhereClause(
+            int maximumAge,
+            String titleType,
+            String search,
+            List<Object> arguments)
     {
         StringBuilder where = new StringBuilder("WHERE ac.minimum_age <= ?");
         arguments.add(maximumAge);
+
         if (titleType != null)
         {
             where.append(" AND t.title_type = ?");
             arguments.add(titleType);
+        }
+
+        if (search != null && !search.isBlank())
+        {
+            where.append(" AND t.name ILIKE ?");
+            arguments.add("%" + search.trim() + "%");
         }
 
         return where.toString();

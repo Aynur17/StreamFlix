@@ -32,6 +32,7 @@ if (!selectedProfile) {
 else {
     let currentPage = 0;
     let totalPages = 0;
+    let currentSearch = "";
     let titlesOnPage = []; // =the titles of the page that is currently shown
 
     const titlesPath = "/accounts/" + ACCOUNT_ID + "/profiles/" + selectedProfile.id + "/titles";
@@ -80,15 +81,20 @@ else {
 
     async function loadTitles(page) {
         try {
+            const searchParameter = currentSearch
+                ? "&search=" + encodeURIComponent(currentSearch)
+                : "";
+
             const result = await apiRequest(
-                titlesPath + "?page=" + page + "&size=" + PAGE_SIZE
+                titlesPath + "?page=" + page + "&size=" + PAGE_SIZE + searchParameter
             );
 
             currentPage = result.page;
             totalPages = result.totalPages;
             titlesOnPage = result.items;
 
-            filterMovies();
+            noResults.textContent = "No titles found.";
+            displayMovies(titlesOnPage);
             updatePagination();
         }
         catch (error) {
@@ -149,19 +155,6 @@ else {
         });
     }
 
-    // Search. TEMPORARY: API needs search parameter. ask Member 2 for ?search=
-
-    function filterMovies() {
-        const searchText = searchInput.value.toLowerCase();
-
-        const filteredMovies = titlesOnPage.filter(function (movie) {
-            return movie.name.toLowerCase().includes(searchText);
-        });
-
-        noResults.textContent = "No titles found.";
-        displayMovies(filteredMovies);
-    }
-
     // Load  the full details of one title from the API
     async function showMovieDetails(titleId) {
         try {
@@ -195,8 +188,13 @@ else {
         loadTitles(currentPage + 1);
     });
 
-    // Filter the current page while typing
-    searchInput.addEventListener("input", filterMovies);
+    // Search the entire catalogue through the API
+    searchInput.addEventListener("input", function () {
+        currentSearch = searchInput.value.trim();
+
+        // Start from the first page whenever the search changes.
+        loadTitles(0);
+    });
 
     // Initially load the first page
     loadTitles(0);

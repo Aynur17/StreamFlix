@@ -28,10 +28,12 @@ public class CatalogueController
             @PathVariable("accountId") long accountId,
             @PathVariable("profileId") long profileId,
             @RequestParam(name = "type", required = false) String type,
+            @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "20") int size)
     {
-        return this.catalogueService.getTitlesForProfile(accountId, profileId, type, page, size)
+        return this.catalogueService.getTitlesForProfile(
+                        accountId, profileId, type, search, page, size)
                 .map(TitleResponse::from);
     }
 
